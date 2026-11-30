@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام استرجاع وتخزين المعلومات (IR System) — لوحة التحكم ومحرك البحث التفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --purple-light: #f5f3ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container { max-width: 1350px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 24px 32px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.25);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-title h1 { font-size: 26px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .header-title p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+    .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Dataset Selector Bar */
+    .dataset-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .dataset-info { display: flex; align-items: center; gap: 12px; }
+    .dataset-select {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      background: var(--bg);
+      cursor: pointer;
+      outline: none;
+    }
+    .file-upload-btn {
+      background: var(--purple-light);
+      color: var(--purple);
+      border: 1px dashed var(--purple);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Tabs Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: white;
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--bg); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2); }
+
+    /* Tab Content */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Card Box */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    /* Search Engine Box */
+    .search-box {
+      background: white;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.12);
+      margin-bottom: 24px;
+    }
+    .search-input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 280px;
+      padding: 14px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .search-type-select {
+      padding: 14px 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      font-weight: 600;
+      background: var(--bg);
+      outline: none;
+      cursor: pointer;
+    }
+    .btn-search {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .btn-search:hover { background: var(--primary-hover); }
+
+    /* Quick Preset Queries */
+    .presets-label { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+    .presets-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-preset {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-preset:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* Results List */
+    .results-container { margin-top: 20px; }
+    .results-summary {
+      background: var(--primary-light);
+      border-right: 4px solid var(--primary);
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .result-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .result-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .doc-badge {
+      background: #1e293b;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .rank-1 { background: #fef08a; color: #854d0e; }
+    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-3 { background: #fed7aa; color: #9a3412; }
+    .rank-other { background: var(--bg); color: var(--text-muted); }
+    
+    .score-meter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .score-bar-bg {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .score-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 15px;
+      color: #047857;
+      min-width: 65px;
+      text-align: left;
+    }
+
+    .doc-text-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .highlight {
+      background: #fde047;
+      color: #713f12;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #facc15;
+    }
+    .positions-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Math Breakdown Box */
+    .math-accordion {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    .math-toggle {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .math-body {
+      display: none;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    /* Tables Style */
+    .table-container {
+      overflow-x: auto;
+      max-height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    tr:hover td { background: var(--primary-light); }
+    .term-col { font-weight: 700; color: #1e3a8a; }
+
+    /* Conceptual Accordion */
+    .concept-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .concept-header {
+      padding: 16px 20px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .concept-header:hover { background: var(--primary-light); }
+    .concept-body {
+      display: none;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.8;
+      background: white;
+    }
+    .concept-card.open .concept-body { display: block; }
+    .concept-card.open .concept-icon { transform: rotate(180deg); }
+    .formula-box {
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      direction: ltr;
+      text-align: left;
+      margin: 10px 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 40px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <h1>🔍 Information Storage & Retrieval (IR) System</h1>
+      <p>محرك استرجاع المعلومات وفهرسة نصوص الأعمال — واجهة المناقشة التفاعلية الشاملة</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge" id="corpusBadge">🚀 Business Corpus (N=10)</span>
+      <span class="badge" id="vocabBadge">📚 25 Vocabulary Terms</span>
+      <span class="badge">⚡ Vector Space Model & L2 Norm</span>
+      <span class="badge">👑 Lead: @mostafaelsonny</span>
+    </div>
+  </header>
+
+  <!-- Dataset Flexibility & Import Bar (Coversheet Bonus Feature) -->
+  <div class="dataset-bar">
+    <div class="dataset-info">
+      <span style="font-weight: 800; font-size: 14px;">📂 مجموعة البيانات النشطة (Dataset):</span>
+      <select id="datasetSelect" class="dataset-select" onchange="switchDataset(this.value)">
+        <option value="business">📊 Business Corpus (Fall 2026 Benchmark - 10 Docs)</option>
+        <option value="healthcare">🏥 Healthcare Corpus (Bonus Demo - 5 Docs)</option>
+      </select>
+    </div>
+    <div>
+      <label class="file-upload-btn">
+        <span>📤 استيراد ملفات نصية مخصصة (.txt)</span>
+        <input type="file" id="fileUploader" multiple accept=".txt" style="display:none;" onchange="handleFileUpload(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-search')">🔍 محرك البحث والاستعلامات (Part B)</button>
+    <button class="tab-btn" onclick="switchTab('tab-matrices')">📊 جداول الإحصاء والمصفوفات (Part A)</button>
+    <button class="tab-btn" onclick="switchTab('tab-concepts')">💡 دليل الأسئلة المفاهيمية (Part C)</button>
+    <button class="tab-btn" onclick="switchTab('tab-corpus')">📄 فحص المستندات (Corpus Viewer)</button>
+  </div>
+
+  <!-- TAB 1: Search Engine (Part B) -->
+  <div id="tab-search" class="tab-content active">
+    
+    <div class="search-box">
+      <div class="search-input-group">
+        <input type="text" id="queryInput" class="search-input" placeholder="اكتب كلمة مفردة، أو عبارة، أو استعلام AND / AND NOT..." value="customer service">
+        <select id="queryType" class="search-type-select">
+          <option value="auto">⚡ الكشف التلقائي الذكي (Auto Detect)</option>
+          <option value="term">Term Search (بحث عن كلمة مفردة)</option>
+          <option value="phrase">Phrase Query (تتابع لفظي دقيق)</option>
+          <option value="and">Boolean AND (تقاطع العبارتين)</option>
+          <option value="and_not">Boolean AND NOT (استبعاد العبارة الثانية)</option>
+        </select>
+        <button class="btn-search" onclick="runSearch()">
+          <span>بحث وترتيب</span>
+          <span>⚡</span>
+        </button>
+      </div>
+
+      <div class="presets-label">⚡ استعلامات سريعة جاهزة للاختبار الفوري:</div>
+      <div class="presets-buttons" id="presetsButtons">
+        <!-- Generated dynamically based on active dataset -->
+      </div>
+    </div>
+
+    <!-- Results Container -->
+    <div class="results-container" id="resultsArea">
+      <!-- Generated via JavaScript -->
+    </div>
+
+  </div>
+
+  <!-- TAB 2: Matrices (Part A) -->
+  <div id="tab-matrices" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📐 مصفوفة Normalized TF-IDF (معايرة الوحدة L2 = 1.0000)</div>
+        <span class="badge" style="background:#1e3a8a; color:white;" id="normBadge">Matrix</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        تم تطبيع كل متجه بقسمته على طوله الإقليدي. مجموع مربعات كل عمود = 1.0000 تماماً لتحقيق العدالة بين المستندات.
+      </p>
+      <div class="table-container" id="normTfidfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📈 جدول Document Frequency (DF) و Inverse Document Frequency (IDF)</div>
+        <span class="badge" style="background:#065f46; color:white;">IDF = log10(N / DF)</span>
+      </div>
+      <div class="table-container" id="dfIdfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📇 الفهرس الموقعي (Positional Inverted Index)</div>
+        <span class="badge" style="background:#6b21a8; color:white;">1-Based Sequential Indexing</span>
+      </div>
+      <div class="table-container" id="positionalIndexTableContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Conceptual Questions (Part C) -->
+  <div id="tab-concepts" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🎓 دليل إجابات الأسئلة المفاهيمية (Part C Defense Reference)</div>
+        <span class="badge" style="background:#1e3a8a; color:white;">جاهزة للمناقشة الشفوية</span>
+      </div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">
+        هذه الإجابات العلمية الدقيقة تمكنك من الرد بثقة على أي سؤال نظري أو رياضي يطرحه الدكتور أثناء المناقشة:
+      </p>
+
+      <!-- Q1 -->
+      <div class="concept-card open">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>1. Positional vs. Non-Positional Indexing (الفهرس الموقعي مقابل العادي)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>لماذا يعجز الفهرس العادي عن Phrase Search؟</strong> الفهرس غير الموقعي يسجل فقط أن الكلمتين موجودتان في المستند دون ترتيبهما، مما يؤدي لاسترجاع مستندات خاطئة (False Positives) تذكر الكلمتين في فقرات متباعدة.</p>
+          <p><strong>حل الفهرس الموقعي:</strong> يسجل قائمة المواقع الترتيبية الدقيقة لكل كلمة، مما يسمح بفحص التتابع المباشر:</p>
+          <div class="formula-box">Position(word_{i+1}) = Position(word_i) + 1</div>
+          <p><strong>مثال من المشروع:</strong> في d2، كلمة <code>customer</code> تظهر في [1, 4] و <code>service</code> في [2]. التحقق: $1 + 1 = 2$ $\implies$ تطابق العبارة "customer service" عند الموضع 1.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>2. Inverse Relationship between DF and IDF (العلاقة العكسية ولماذا IDF=0)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>العلاقة العكسية:</strong> كلما زاد تردد المستند ($DF$) لكلمة، قلّت قدرتها على التمييز بين المستندات، وبالتالي يقل وزنها اللوغاريتمي ($IDF$).</p>
+          <div class="formula-box">IDF(t) = log10( N / DF(t) )</div>
+          <p><strong>لماذا IDF = 0 للكلمة العامة؟</strong> إذا ظهرت الكلمة في كل المستندات ($DF = N$)، فإن:</p>
+          <div class="formula-box">IDF = log10(N / N) = log10(1) = 0.0000</div>
+          <p><strong>الدلالة:</strong> الكلمة الشائعة جداً تفقد أي وزن تمييزي لأنها لا تفيد في ترجيح مستند على آخر.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>3. Logarithmic Term Frequency Damping (التخميد اللوغاريتمي للأوزان)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>مشكلة التكرار الخام (Raw TF):</strong> تكرار الكلمة 10 مرات في المستند لا يعني إطلاقاً أنها أكثر أهمية بـ 10 أضعاف! الاعتماد على التكرار الخام يشجع على التلاعب وحشو الكلمات.</p>
+          <div class="formula-box">WTF(t, D) = 1 + log10(TF(t, D))   [if TF > 0, else 0]</div>
+          <p><strong>التأثير:</strong> تكرار الكلمة مرتين في d5 رفع وزنها إلى $1 + \log_{10}(2) = 1.3010$ (+30% فقط) بدلاً من مضاعفة الوزن 100%، مما يحقق عدالة رياضية فائقة في الترتيب.</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>4. TF-IDF & L2 Vector Length Normalization (تطبيع الطول الإقليدي)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>مشكلة تحيز الطول (Document Length Bias):</strong> المستند الطويل يحتوي كلمات أكثر وتكرارات أعلى، فإذا لم نطبع الأطوال، سيفوز دائماً في الترتيب لمجرد طوله وليس لصلته الدلالية!</p>
+          <div class="formula-box">|D| = sqrt( sum( w(t, D)^2 ) )  ==>  D_norm = w(t, D) / |D|</div>
+          <p><strong>النتيجة:</strong> تصبح جميع متجهات المستندات متجهات وحدة ($|D_{norm}| = 1.0000$)، وتعتمد المقارنة حصرياً على زاوية المتجه واتجاهه الدلالي.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>5. Cosine Similarity via Dot Product (تشابه جيب التمام عبر الضرب النقطي)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p>بما أن متجهات الاستعلام والمستندات تم تطبيعها مسبقاً بطول الوحدة ($|Q|=1, |D|=1$)، فإن حساب جيب التمام يتبسط إلى <strong>حاصل الضرب النقطي المباشر</strong>:</p>
+          <div class="formula-box">Similarity(Q_norm, D_norm) = Q_norm • D_norm = sum( Q_norm(t) * D_norm(t, D) )</div>
+          <p><strong>نطاق الدرجات:</strong> يتراوح بين $[0.0, 1.0]$، حيث $1.0$ يعني تطابقاً اتجاهياً تاماً.</p>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>6. Boolean AND vs. AND NOT Query Execution (قاعدة متجه استعلام الاستبعاد)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>الأساس المنطقي:</strong></p>
+          <ul>
+            <li><code>AND</code>: تقاطع المجموعات ($A \cap B$) $\implies$ المستندات التي تذكر العبارتين معاً.</li>
+            <li><code>AND NOT</code>: فرق المجموعات ($A - B$) $\implies$ المستندات التي تذكر العبارة الأولى وتستبعد أي مستند يذكر الثانية.</li>
+          </ul>
+          <p><strong>القاعدة الأكاديمية الصارمة لبناء متجه الاستعلام:</strong></p>
+          <div class="formula-box">AND: Terms(Q) = Terms(P1) U Terms(P2)
+AND NOT: Terms(Q) = Terms(P1) only</div>
+          <p><strong>السبب العلمي:</strong> العبارة الثانية في <code>AND NOT</code> استُخدمت كفلتر استبعاد سلبي فقط، ولا يجوز إدخالها في متجه الرغبة الاستعلامية للمستخدم!</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 4: Corpus Viewer -->
+  <div id="tab-corpus" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📄 مجموعة المستندات النشطة (Current Corpus)</div>
+        <span class="badge" style="background:#1e3a8a; color:white;" id="corpusCountBadge">Loading...</span>
+      </div>
+      <div id="corpusContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px;"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>🎓 مشروع استرجاع وتخزين المعلومات (Information Retrieval & Storage) — كلية الحاسبات والمعلومات</p>
+    <p style="margin-top: 4px; font-weight: 700;">فريق العمل: مصطفى (قائد الفريق) • منذر • إبراهيم • روان • فيبرونيا</p>
+  </footer>
+
+</div>
+
+<script>
+// --- Datasets Definitions ---
+const DATASETS = {
+  "business": {
+    name: "Business Corpus (Fall 2026 Benchmark - 10 Docs)",
+    badge: "🚀 Business Corpus (N=10)",
+    presets: [
+      { text: "customer service", label: "🎯 العبارة 1: 'customer service'", type: "phrase" },
+      { text: "sales growth", label: "📈 العبارة 2: 'sales growth'", type: "phrase" },
+      { text: "customer", label: "🔤 كلمة مفردة: 'customer'", type: "term" },
+      { text: "customer service AND sales growth", label: "🤝 استعلام AND", type: "and" },
+      { text: "customer service AND NOT sales growth", label: "🚫 استعلام AND NOT", type: "and_not" }
+    ],
+    corpus: {
+      "d1": "customer service",
+      "d2": "customer service improves customer satisfaction",
+      "d3": "sales growth improves revenue strategy",
+      "d4": "market research identifies customer needs and trends",
+      "d5": "customer service drives sales growth and customer service",
+      "d6": "market research supports business strategy",
+      "d7": "customer feedback through sales growth improves product development",
+      "d8": "sales performance reflects market research and business sales growth",
+      "d9": "product design and development improves customer satisfaction",
+      "d10": "customer service operations and market research improves business strategy and customer satisfaction"
+    }
+  },
+  "healthcare": {
+    name: "Healthcare Corpus (Bonus Demo - 5 Docs)",
+    badge: "🏥 Healthcare Corpus (N=5)",
+    presets: [
+      { text: "medical care", label: "🩺 عبارة: 'medical care'", type: "phrase" },
+      { text: "cardiac patient", label: "❤️ عبارة: 'cardiac patient'", type: "phrase" },
+      { text: "patient", label: "🔤 كلمة: 'patient'", type: "term" },
+      { text: "cardiac patient AND medical care", label: "🤝 استعلام AND", type: "and" },
+      { text: "cardiac patient AND NOT clinical research", label: "🚫 استعلام AND NOT", type: "and_not" }
+    ],
+    corpus: {
+      "patient_1": "cardiac patient requires intensive medical care and regular monitoring",
+      "patient_2": "medical care improves patient recovery and clinical satisfaction",
+      "patient_3": "clinical research identifies cardiac health trends and diagnostic care",
+      "patient_4": "emergency medical care supports patient treatment",
+      "patient_5": "cardiac patient treatment reflects modern medical care"
+    }
+  }
+};
+
+let currentDatasetKey = "business";
+let currentCorpus = DATASETS.business.corpus;
+let currentPosIndex = {};
+let currentDF = {};
+let currentIDF = {};
+let currentNormTfidf = {};
+let currentLengths = {};
+
+// Build Positional Index & TF-IDF Dynamically for Any Corpus
+function computeIRState(corpus) {
+  currentPosIndex = {};
+  const docIds = Object.keys(corpus).sort((a,b) => {
+    const na = parseInt(a.replace(/\D/g, '')) || a;
+    const nb = parseInt(b.replace(/\D/g, '')) || b;
+    return typeof na === 'number' && typeof nb === 'number' ? na - nb : a.localeCompare(b);
+  });
+
+  // 1. Positional Index
+  docIds.forEach(doc => {
+    const words = corpus[doc].toLowerCase().trim().split(/\s+/);
+    words.forEach((w, idx) => {
+      const pos = idx + 1; // 1-based
+      if (!currentPosIndex[w]) currentPosIndex[w] = {};
+      if (!currentPosIndex[w][doc]) currentPosIndex[w][doc] = [];
+      currentPosIndex[w][doc].push(pos);
+    });
+  });
+
+  // 2. DF & IDF
+  const N = docIds.length;
+  currentDF = {};
+  currentIDF = {};
+  for (const term in currentPosIndex) {
+    currentDF[term] = Object.keys(currentPosIndex[term]).length;
+    currentIDF[term] = Math.log10(N / currentDF[term]);
+  }
+
+  // 3. TF, WTF, TF-IDF, Lengths
+  currentLengths = {};
+  const rawTfidf = {};
+  for (const term in currentPosIndex) {
+    rawTfidf[term] = {};
+    docIds.forEach(doc => {
+      const tf = (currentPosIndex[term][doc] || []).length;
+      if (tf > 0) {
+        const wtf = 1 + Math.log10(tf);
+        rawTfidf[term][doc] = wtf * currentIDF[term];
+      } else {
+        rawTfidf[term][doc] = 0;
+      }
+    });
+  }
+
+  docIds.forEach(doc => {
+    let sumSq = 0;
+    for (const term in currentPosIndex) {
+      sumSq += (rawTfidf[term][doc] || 0) ** 2;
+    }
+    currentLengths[doc] = Math.sqrt(sumSq) || 1.0;
+  });
+
+  // 4. Normalized TF-IDF
+  currentNormTfidf = {};
+  for (const term in currentPosIndex) {
+    currentNormTfidf[term] = {};
+    docIds.forEach(doc => {
+      currentNormTfidf[term][doc] = (rawTfidf[term][doc] || 0) / currentLengths[doc];
+    });
+  }
+}
+
+// Switch Dataset
+function switchDataset(key) {
+  currentDatasetKey = key;
+  currentCorpus = DATASETS[key].corpus;
+  document.getElementById('corpusBadge').textContent = DATASETS[key].badge;
+  initDatasetUI();
+}
+
+// Custom Upload
+function handleFileUpload(event) {
+  const files = event.target.files;
+  if (!files || files.length === 0) return;
+
+  const newCorpus = {};
+  let loaded = 0;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const docId = file.name.replace(/\.[^/.]+$/, "");
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      newCorpus[docId] = e.target.result.trim();
+      loaded++;
+      if (loaded === files.length) {
+        DATASETS["custom"] = {
+          name: `Custom Upload (${files.length} Docs)`,
+          badge: `📁 Custom Upload (N=${files.length})`,
+          presets: [],
+          corpus: newCorpus
+        };
+        const sel = document.getElementById('datasetSelect');
+        if (!sel.querySelector("option[value='custom']")) {
+          const opt = document.createElement("option");
+          opt.value = "custom";
+          opt.textContent = `📁 Custom Upload (${files.length} Docs)`;
+          sel.appendChild(opt);
+        }
+        sel.value = "custom";
+        switchDataset("custom");
+      }
+    };
+    reader.readAsText(file);
+  }
+}
+
+function initDatasetUI() {
+  computeIRState(currentCorpus);
+  const termsCount = Object.keys(currentPosIndex).length;
+  document.getElementById('vocabBadge').textContent = `📚 ${termsCount} Vocabulary Terms`;
+  document.getElementById('corpusCountBadge').textContent = `${Object.keys(currentCorpus).length} Documents`;
+  document.getElementById('normBadge').textContent = `${termsCount} Terms × ${Object.keys(currentCorpus).length} Docs`;
+
+  // Render presets
+  const presetsArea = document.getElementById('presetsButtons');
+  presetsArea.innerHTML = '';
+  const presets = DATASETS[currentDatasetKey].presets || [];
+  presets.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-preset';
+    btn.innerHTML = `<span>${p.label}</span>`;
+    btn.onclick = () => setPreset(p.text, p.type);
+    presetsArea.appendChild(btn);
+  });
+
+  if (presets.length > 0) {
+    setPreset(presets[0].text, presets[0].type);
+  } else {
+    runSearch();
+  }
+
+  renderPartATables();
+  renderCorpus();
+}
+
+// Switch Tabs
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Preset Setter
+function setPreset(query, type) {
+  document.getElementById('queryInput').value = query;
+  document.getElementById('queryType').value = type;
+  runSearch();
+}
+
+// Search Logic
+function searchPhraseEngine(phrase) {
+  const words = phrase.toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+  if (words.length === 0) return {};
+  if (words.length === 1) {
+    const term = words[0];
+    const res = {};
+    if (currentPosIndex[term]) {
+      for (const d in currentPosIndex[term]) res[d] = [...currentPosIndex[term][d]];
+    }
+    return res;
+  }
+
+  const firstTerm = words[0];
+  if (!currentPosIndex[firstTerm]) return {};
+  const candidateDocs = Object.keys(currentPosIndex[firstTerm]).filter(doc => {
+    return words.every(w => currentPosIndex[w] && currentPosIndex[w][doc]);
+  });
+
+  const results = {};
+  candidateDocs.forEach(doc => {
+    const starts = [];
+    const firstPositions = currentPosIndex[firstTerm][doc];
+    firstPositions.forEach(startPos => {
+      let match = true;
+      for (let offset = 1; offset < words.length; offset++) {
+        const nextWord = words[offset];
+        if (!currentPosIndex[nextWord][doc].includes(startPos + offset)) {
+          match = false;
+          break;
+        }
+      }
+      if (match) starts.push(startPos);
+    });
+    if (starts.length > 0) results[doc] = starts;
+  });
+  return results;
+}
+
+function runSearch() {
+  const query = document.getElementById('queryInput').value.trim();
+  let type = document.getElementById('queryType').value;
+
+  // Auto detect
+  if (type === 'auto') {
+    if (/ and not /i.test(query)) type = 'and_not';
+    else if (/ and /i.test(query)) type = 'and';
+    else if (query.split(/\s+/).length > 1) type = 'phrase';
+    else type = 'term';
+  }
+
+  let matchedDocs = [];
+  let positionsMap = {};
+  let queryTerms = [];
+  let explanation = "";
+
+  if (type === 'and_not') {
+    const parts = query.split(/\s+and\s+not\s+/i);
+    const p1 = parts[0]?.trim() || "";
+    const p2 = parts[1]?.trim() || "";
+    const resP1 = searchPhraseEngine(p1);
+    const resP2 = searchPhraseEngine(p2);
+    matchedDocs = Object.keys(resP1).filter(d => !resP2[d]);
+    positionsMap = resP1;
+    queryTerms = p1.toLowerCase().split(/\s+/);
+    explanation = `استعلام بولياني استبعاد (AND NOT): مستندات العبارة الأولى '${p1}' باستبعاد العبارة الثانية '${p2}'. متجه الاستعلام مبني حصرياً من كلمات العبارة الأولى.`;
+  } else if (type === 'and') {
+    const parts = query.split(/\s+and\s+/i);
+    const p1 = parts[0]?.trim() || "";
+    const p2 = parts[1]?.trim() || "";
+    const resP1 = searchPhraseEngine(p1);
+    const resP2 = searchPhraseEngine(p2);
+    matchedDocs = Object.keys(resP1).filter(d => resP2[d]);
+    positionsMap = resP1;
+    queryTerms = (p1 + " " + p2).toLowerCase().split(/\s+/);
+    explanation = `استعلام بولياني تقاطع (AND): المستندات المشتركة الحاوية لكلتا العبارتين معاً.`;
+  } else {
+    // Term or Phrase
+    const res = searchPhraseEngine(query);
+    matchedDocs = Object.keys(res);
+    positionsMap = res;
+    queryTerms = query.toLowerCase().split(/\s+/);
+    explanation = type === 'term' ? `بحث عن كلمة مفردة: '${query}'` : `بحث لفظي متتابع (Phrase Search) للعبارة: '${query}'`;
+  }
+
+  // Compute Query Vector & Cosine Similarity
+  const queryTfidf = {};
+  const qTermCounts = {};
+  queryTerms.forEach(t => { qTermCounts[t] = (qTermCounts[t] || 0) + 1; });
+  let qLenSq = 0;
+  for (const t in qTermCounts) {
+    const tf = qTermCounts[t];
+    const wtf = 1 + Math.log10(tf);
+    const idf = currentIDF[t] || 0;
+    queryTfidf[t] = wtf * idf;
+    qLenSq += queryTfidf[t] ** 2;
+  }
+  const qLength = Math.sqrt(qLenSq) || 1.0;
+  const qNorm = {};
+  for (const t in queryTfidf) qNorm[t] = queryTfidf[t] / qLength;
+
+  // Dot product
+  const ranked = matchedDocs.map(doc => {
+    let dotProduct = 0;
+    for (const t in qNorm) {
+      const dWeight = currentNormTfidf[t] ? (currentNormTfidf[t][doc] || 0) : 0;
+      dotProduct += qNorm[t] * dWeight;
+    }
+    const score = Math.max(0, Math.min(1.0, dotProduct));
+    return { doc, score, pos: positionsMap[doc] || [1] };
+  });
+
+  // Sort descending
+  ranked.sort((a,b) => b.score - a.score || a.doc.localeCompare(b.doc));
+
+  renderResults(ranked, query, explanation);
+}
+
+function renderResults(ranks, query, explanation) {
+  const resultsArea = document.getElementById('resultsArea');
+  if (!ranks || ranks.length === 0) {
+    resultsArea.innerHTML = `
+      <div class="results-summary" style="background:#fee2e2; border-color:#ef4444; color:#991b1b;">
+        <span>❌ لم يتم العثور على أي مستند مطابق للاستعلام.</span>
+      </div>`;
+    return;
+  }
+
+  let html = `
+    <div class="results-summary">
+      <div>
+        <span>🎯 <strong>تم استرجاع ${ranks.length} مستندات:</strong> ${ranks.map(r => r.doc).join(', ')}</span>
+        <div style="font-size:12px; font-weight:normal; margin-top:2px; opacity:0.85;">${explanation}</div>
+      </div>
+      <div>
+        <span class="badge" style="background:#2563eb; color:white;">🏆 المتصدر: ${ranks[0].doc}</span>
+      </div>
+    </div>
+  `;
+
+  ranks.forEach((item, idx) => {
+    const rankNum = idx + 1;
+    let rankBadgeClass = rankNum === 1 ? "rank-1" : (rankNum === 2 ? "rank-2" : (rankNum === 3 ? "rank-3" : "rank-other"));
+    const percent = (item.score * 100).toFixed(1);
+    const rawText = currentCorpus[item.doc] || "";
+    const highlighted = highlightQueryTerms(rawText, query);
+
+    html += `
+      <div class="result-card">
+        <div class="result-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="doc-badge">${item.doc}</span>
+            <span class="rank-badge ${rankBadgeClass}">المركز #${rankNum}</span>
+          </div>
+          <div>
+            <span style="font-size:13px; color:var(--text-muted);">Cosine Similarity:</span>
+            <strong style="font-family:'JetBrains Mono'; font-size:16px; color:#1e3a8a;">${item.score.toFixed(4)}</strong>
+          </div>
+        </div>
+
+        <div class="score-meter">
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width: ${percent}%;"></div>
+          </div>
+          <span class="score-text">${(item.score).toFixed(4)}</span>
+        </div>
+
+        <div class="doc-text-box">
+          ${highlighted}
+        </div>
+
+        <div class="positions-info">
+          <span>📍 <strong>مواقع البداية في الفهرس:</strong> [${item.pos ? item.pos.join(', ') : '1'}]</span>
+          <span>📏 <strong>طول المتجه بعد التطبيع:</strong> 1.0000</span>
+        </div>
+
+        <div class="math-accordion">
+          <button class="math-toggle" onclick="toggleMath(this)">
+            <span>🧮 عرض الحساب الرياضي للضرب النقطي (Dot Product)</span>
+            <span>▼</span>
+          </button>
+          <div class="math-body">
+            Similarity(Q, ${item.doc}) = sum( Q_norm(t) × D_norm(t, ${item.doc}) ) = ${item.score.toFixed(4)}<br>
+            • المتجهات المطبعة تضمن وقوع القيمة بدقة في [0, 1] وتحقق الترتيب التنازلي العادل.
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  resultsArea.innerHTML = html;
+}
+
+function highlightQueryTerms(text, query) {
+  const words = query.replace(/(AND|NOT)/gi, '').trim().split(/\s+/).filter(w => w.length > 0);
+  let res = text;
+  words.forEach(w => {
+    const reg = new RegExp(`\\b(${w})\\b`, 'gi');
+    res = res.replace(reg, '<span class="highlight">$1</span>');
+  });
+  return res;
+}
+
+function toggleMath(btn) {
+  const body = btn.nextElementSibling;
+  if (body.style.display === 'block') {
+    body.style.display = 'none';
+    btn.querySelector('span:last-child').textContent = '▼';
+  } else {
+    body.style.display = 'block';
+    btn.querySelector('span:last-child').textContent = '▲';
+  }
+}
+
+function toggleConcept(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// Render Part A Tables Dynamically
+function renderPartATables() {
+  const sortedTerms = Object.keys(currentPosIndex).sort();
+  const docIds = Object.keys(currentCorpus).sort();
+
+  // 1. DF & IDF Table
+  let dfHtml = `<table><thead><tr><th>المصطلح (Term)</th><th>DF</th><th>معادلة IDF</th><th>قيمة IDF</th><th>النوع</th></tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    const df = currentDF[t] || 0;
+    const idf = currentIDF[t] || 0;
+    const typeBadge = df === 1 ? '<span style="color:#10b981; font-weight:700;">نادر جداً (Rare)</span>' : (df >= Math.ceil(docIds.length * 0.5) ? '<span style="color:#ef4444; font-weight:700;">شائع (Common)</span>' : 'متوسط');
+    dfHtml += `<tr>
+      <td class="term-col">${t}</td>
+      <td>${df}</td>
+      <td>log10(${docIds.length} / ${df})</td>
+      <td><strong>${idf.toFixed(4)}</strong></td>
+      <td>${typeBadge}</td>
+    </tr>`;
+  });
+  dfHtml += `</tbody></table>`;
+  document.getElementById('dfIdfTableContainer').innerHTML = dfHtml;
+
+  // 2. Positional Index Table
+  let posHtml = `<table><thead><tr><th>المصطلح (Term)</th><th>قائمة المستندات والمواقع الترتيبية (Postings & Positions)</th></tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    const postings = Object.entries(currentPosIndex[t]).map(([d, p]) => `<strong>${d}</strong>:[${p.join(', ')}]`).join(' &nbsp;|&nbsp; ');
+    posHtml += `<tr>
+      <td class="term-col">${t}</td>
+      <td>${postings}</td>
+    </tr>`;
+  });
+  posHtml += `</tbody></table>`;
+  document.getElementById('positionalIndexTableContainer').innerHTML = posHtml;
+
+  // 3. Normalized TF-IDF
+  let normHtml = `<table><thead><tr><th>المصطلح</th>`;
+  docIds.forEach(doc => { normHtml += `<th>${doc}</th>`; });
+  normHtml += `</tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    normHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const val = currentNormTfidf[t] ? (currentNormTfidf[t][doc] || 0) : 0;
+      normHtml += `<td>${val > 0 ? `<strong style="color:#047857;">${val.toFixed(4)}</strong>` : '<span style="color:#cbd5e1;">0.0000</span>'}</td>`;
+    });
+    normHtml += `</tr>`;
+  });
+  normHtml += `</tbody></table>`;
+  document.getElementById('normTfidfTableContainer').innerHTML = normHtml;
+}
+
+// Render Corpus Cards
+function renderCorpus() {
+  const container = document.getElementById('corpusContainer');
+  let html = '';
+  for (const doc in currentCorpus) {
+    const text = currentCorpus[doc];
+    const count = text.split(/\s+/).length;
+    html += `
+      <div style="background:white; border:1px solid var(--border); border-radius:8px; padding:16px; box-shadow:var(--shadow);">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span class="doc-badge">${doc}</span>
+          <span style="font-size:12px; color:var(--text-muted);">${count} كلمات</span>
+        </div>
+        <p style="font-size:14px; color:#1e293b; font-weight:600; line-height:1.6;">${text}</p>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
+}
+
+// Initialize on Load
+window.onload = function() {
+  initDatasetUI();
+};
+</script>
+
+</body>
+</html>

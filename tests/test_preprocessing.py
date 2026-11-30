@@ -11,6 +11,14 @@ def test_load_documents_count():
     assert len(docs) == 10
 
 
+def test_load_documents_flexibility_healthcare():
+    """Verifies Dataset Flexibility (Bonus): loads a different domain with 5 docs and arbitrary filenames."""
+    docs = load_documents("data_healthcare")
+    assert len(docs) == 5
+    assert list(docs.keys()) == ["patient_1", "patient_2", "patient_3", "patient_4", "patient_5"]
+    assert "cardiac" in docs["patient_1"]
+
+
 def test_load_documents_content():
     docs = load_documents("data")
 

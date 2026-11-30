@@ -86,14 +86,15 @@ RankedResultsContract = Dict[str, List[Tuple[str, float]]]
 # 2. VALIDATION UTILITIES (INTEGRATION QUALITY GATES)
 # ==============================================================================
 
-def validate_documents(docs: DocumentsContract) -> bool:
-    """Verifies that all 10 documents exist and are non-empty strings."""
+def validate_documents(docs: DocumentsContract, expected_count: int = None) -> bool:
+    """Verifies that all documents exist and are non-empty strings."""
     assert isinstance(docs, dict), "Documents must be a dictionary"
-    assert len(docs) == 10, f"Expected exactly 10 documents, got {len(docs)}"
-    for i in range(1, 11):
-        doc_id = f"d{i}"
-        assert doc_id in docs, f"Missing document {doc_id}"
-        assert isinstance(docs[doc_id], str) and len(docs[doc_id].strip()) > 0, f"Empty content in {doc_id}"
+    assert len(docs) > 0, "Documents dictionary cannot be empty"
+    if expected_count is not None:
+        assert len(docs) == expected_count, f"Expected {expected_count} documents, got {len(docs)}"
+    for doc_id, content in docs.items():
+        assert isinstance(doc_id, str) and len(doc_id.strip()) > 0, f"Invalid doc_id '{doc_id}'"
+        assert isinstance(content, str) and len(content.strip()) > 0, f"Empty content in {doc_id}"
     return True
 
 
@@ -105,7 +106,7 @@ def validate_positional_index(index: PositionalIndexContract) -> bool:
         assert isinstance(term, str), f"Term '{term}' must be string"
         assert isinstance(postings, dict), f"Postings for '{term}' must be a dict"
         for doc_id, positions in postings.items():
-            assert doc_id.startswith("d"), f"Invalid doc_id '{doc_id}'"
+            assert isinstance(doc_id, str) and len(doc_id.strip()) > 0, f"Invalid doc_id '{doc_id}'"
             assert isinstance(positions, list) and len(positions) > 0, f"Positions in {doc_id} must be non-empty list"
             for p in positions:
                 assert isinstance(p, int) and p >= 1, f"Position {p} in {doc_id} must be integer >= 1 (1-based)"

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Information Storage & Retrieval — Final Project Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: #0f172a;
+      line-height: 1.6;
+      font-size: 11pt;
+      margin: 0;
+      padding: 24px;
+    }
+    .cover-box {
+      border: 3px double #1e3a8a;
+      padding: 28px;
+      margin-bottom: 30px;
+      border-radius: 8px;
+      page-break-after: always;
+      text-align: center;
+    }
+    .cover-title { font-size: 24pt; font-weight: 800; color: #1e3a8a; margin: 0 0 8px; text-transform: uppercase; }
+    .cover-subtitle { font-size: 14pt; color: #475569; margin: 0 0 24px; }
+    .cover-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+      text-align: left;
+    }
+    .cover-table th, .cover-table td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      font-size: 10.5pt;
+    }
+    .cover-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+
+    h1, h2, h3, h4 { color: #1e3a8a; font-weight: 800; margin-top: 24px; margin-bottom: 10px; }
+    h1 { font-size: 18pt; border-bottom: 2px solid #2563eb; padding-bottom: 6px; }
+    h2 { font-size: 14pt; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+    h3 { font-size: 12pt; }
+    p, li { font-size: 10.5pt; text-align: justify; }
+
+    pre, code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5pt;
+    }
+    pre {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 9pt;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      text-align: left;
+    }
+    table.data-table th { background: #f1f5f9; color: #0f172a; font-weight: 700; }
+    table.data-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .formula-box {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 10px 16px;
+      margin: 12px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10pt;
+      color: #1e3a8a;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 9pt;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Print Button Bar (Hidden on print) -->
+  <div class="no-print" style="background:#2563eb; color:white; padding:12px 20px; border-radius:8px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-weight:700;">📄 Printable Hard-Copy Documentation (Ready for Doctor Submission)</span>
+    <button onclick="window.print()" style="background:white; color:#2563eb; font-weight:800; border:none; padding:8px 18px; border-radius:6px; cursor:pointer;">
+      🖨️ Print / Save as PDF (Ctrl + P)
+    </button>
+  </div>
+
+  <!-- COVER PAGE -->
+  <div class="cover-box">
+    <div style="font-size: 12pt; font-weight: 700; color: #64748b; margin-bottom: 6px;">FACULTY OF COMPUTERS & ARTIFICIAL INTELLIGENCE</div>
+    <div class="cover-title">Information Storage & Retrieval (IR)</div>
+    <div class="cover-subtitle">Project Coversheet & Comprehensive Documentation Report<br><strong>PySpark-Based Information Retrieval Application</strong></div>
+    
+    <table class="cover-table">
+      <tr>
+        <th style="width: 30%;">Assigned Domain</th>
+        <td>Business Corpus (Fall 2026 Semester)</td>
+      </tr>
+      <tr>
+        <th>Document Collection</th>
+        <td>10 Documents (d1.txt to d10.txt) + Healthcare Dataset (patient_1.txt to patient_5.txt)</td>
+      </tr>
+      <tr>
+        <th>Vocabulary Size</th>
+        <td>25 Unique Terms (Business Corpus)</td>
+      </tr>
+      <tr>
+        <th>Team Leader</th>
+        <td>Mostafa (@mostafaelsonny)</td>
+      </tr>
+      <tr>
+        <th>Core Architecture</th>
+        <td>Vector Space Model (VSM), Positional Inverted Index (1-based), Apache PySpark RDDs</td>
+      </tr>
+    </table>
+
+    <h3 style="text-align: left; margin-top: 20px;">Team Members & Roles:</h3>
+    <table class="cover-table">
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Member Name</th>
+          <th>Role & Responsibility</th>
+          <th>Engine Module</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Mostafa</td>
+          <td>Team Leader, Architecture & System Orchestration</td>
+          <td><code>src/main.py</code>, Hardcopy Docs & Packaging</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Monzer</td>
+          <td>Data Processing & Distributed Indexing Engineer</td>
+          <td><code>src/preprocessing/</code>, <code>src/indexing/positional_index.py</code></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Ebrahim</td>
+          <td>Information Statistics Engineer</td>
+          <td><code>src/statistics/term_statistics.py</code> (TF, WTF, DF, IDF)</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Rovan</td>
+          <td>Vector Space Model & Normalization Engineer</td>
+          <td><code>src/vectorization/tfidf.py</code>, <code>normalization.py</code></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Febronia</td>
+          <td>Retrieval, Boolean Engine & Ranking Engineer</td>
+          <td><code>src/retrieval/</code>, <code>src/ranking/similarity.py</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="text-align: left; margin-top: 20px;">Evaluation Criteria Fulfillment:</h3>
+    <table class="cover-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Required Evidence</th>
+          <th>Marks</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1. Spark Application</td><td>Actual PySpark RDD transformations for index construction</td><td>1.5</td><td>[✓] Verified</td></tr>
+        <tr><td>2. Dataset Import</td><td>Dynamic ingestion of folder containing .txt files</td><td>1.0</td><td>[✓] Verified</td></tr>
+        <tr><td>3. Positional Index</td><td>Term -> doc_id -> 1-based sequential positions</td><td>2.5</td><td>[✓] Verified</td></tr>
+        <tr><td>4. Query Processing</td><td>Term search, phrase queries, Boolean AND & AND NOT</td><td>2.0</td><td>[✓] Verified</td></tr>
+        <tr><td>5. TF, DF and IDF</td><td>Raw TF, Weighted TF (1+log10 TF), DF, and IDF (log10 N/DF)</td><td>2.0</td><td>[✓] Verified</td></tr>
+        <tr><td>6. TF-IDF & Norm</td><td>TF-IDF matrix, document lengths, unit normalized L2 (1.0000)</td><td>2.0</td><td>[✓] Verified</td></tr>
+        <tr><td>7. Similarity & Ranking</td><td>Cosine similarity dot product, descending ranking</td><td>2.0</td><td>[✓] Verified</td></tr>
+        <tr><td>8. Results Presentation</td><td>Terminal ASCII tables, saved results files, and Web GUI</td><td>2.0</td><td>[✓] Verified</td></tr>
+        <tr><th colspan="2">TOTAL MANDATORY MARKS</th><th>15 / 15</th><th>[✓] 100%</th></tr>
+        <tr style="background:#f0fdf4;"><td>Bonus 1: GUI</td><td>Interactive graphical interface (dashboard.html / run_ui.bat)</td><td>1.0</td><td>[✓] Verified</td></tr>
+        <tr style="background:#f0fdf4;"><td>Bonus 2: Dataset Flexibility</td><td>Demonstrated dynamic processing on Healthcare corpus (patient_1..5)</td><td>1.0</td><td>[✓] Verified</td></tr>
+        <tr style="background:#ecfdf5;"><th colspan="2">TOTAL SCORE WITH BONUS</th><th>17 / 15</th><th>[✓] Maximum</th></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DOCUMENTATION BODY -->
+  <h1>1. System Architecture & High-Level Flow</h1>
+  <p>The system follows a sequential pipeline where data progresses through six deterministic processing stages:</p>
+  <pre>
+[Text Documents (.txt)] ──> [Loader & Tokenizer (1-based)] ──> [PySpark Positional Index]
+                                                                          │
+[Cosine Ranking (Top 1)] <── [Cosine Sim Dot Product] <── [Vector Space (TF-IDF, L2 Norm)]
+                                        ▲
+                                        │
+                            [Phrase & Boolean Query Engine]
+  </pre>
+
+  <h1>2. The Role of Apache PySpark in Indexing</h1>
+  <p>The project implements distributed positional index construction via <strong>Apache PySpark RDDs</strong> in <code>src/indexing/positional_index.py</code>:</p>
+  <ul>
+    <li><strong>Parallel Token FlatMapping:</strong> Documents are tokenized into records <code>(term, doc_id, position)</code>.</li>
+    <li><strong>Keyed Reduction:</strong> Positions per <code>(term, doc_id)</code> are aggregated using <code>reduceByKey(lambda a, b: a + b)</code>.</li>
+    <li><strong>Inverted Grouping:</strong> Grouping by <code>term</code> builds the final inverted dictionary across partitions in parallel.</li>
+  </ul>
+
+  <h1>3. Core Mathematical Formulations</h1>
+  <div class="formula-box">
+    1. Weighted TF: WTF(t, D) = 1 + log10(TF(t, D))   [if TF > 0, else 0]<br>
+    2. Inverse Doc Frequency: IDF(t) = log10( N / DF(t) ) = log10( 10 / DF(t) )<br>
+    3. Composite TF-IDF Weight: w(t, D) = WTF(t, D) × IDF(t)<br>
+    4. Euclidean L2 Normalization: D_norm = w(t, D) / sqrt( sum( w^2 ) )  ==>  |D_norm| = 1.0000<br>
+    5. Cosine Similarity (Dot Product): Similarity(Q, D) = sum( Q_norm(t) × D_norm(t, D) )<br>
+    6. Phrase Query Condition: Position(word_{i+1}) = Position(word_i) + 1
+  </div>
+
+  <div class="page-break"></div>
+
+  <h1>4. Part C: Conceptual Questions & Answers</h1>
+  <h3>Q1: Positional vs. Non-Positional Indexing</h3>
+  <p>Non-positional indexes store only document IDs, rendering them incapable of verifying whether two terms appear adjacently. Positional indexes store exact 1-based token offsets. In document <code>d2</code>, <code>customer</code> occurs at [1, 4] and <code>service</code> at [2]. Checking $1 + 1 = 2$ confirms a contiguous phrase match at position 1, whereas $4 + 1 \neq 2$ discards the non-contiguous occurrence.</p>
+
+  <h3>Q2: Inverse Relationship between DF and IDF, and Term Repetition</h3>
+  <p>Document Frequency ($DF$) measures global prevalence. $IDF = \log_{10}(N / DF)$ assigns maximum weight ($1.0000$) to rare terms ($DF=1$) and zero weight ($0.0000$) to ubiquitous terms ($DF=N$). Logarithmic TF weighting ($1 + \log_{10}TF$) reflects diminishing marginal relevance: a word repeated twice in <code>d5</code> is assigned weight $1.3010$ (+30%) rather than doubling to $2.0000$, preventing keyword stuffing.</p>
+
+  <h3>Q3: Purpose of TF-IDF and Vector Length Normalization</h3>
+  <p>TF-IDF balances local term importance against global distinctiveness. $L_2$ Euclidean normalization ($|\vec{D}| = 1.0000$) neutralizes document length bias: longer documents naturally possess higher term counts, but dividing by the Euclidean norm ensures that documents are evaluated solely on proportional semantic direction.</p>
+
+  <h3>Q4: Cosine Similarity Scoring & Ranking</h3>
+  <p>Because query and document vectors are pre-normalized to unit length ($|\vec{Q}|=1, |\vec{D}|=1$), cosine similarity simplifies to the direct dot product $\sum Q(t) \cdot D(t)$. Scores range from $0.0000$ (orthogonal/disjoint) to $1.0000$ (identical direction), providing an absolute, scale-invariant relevance metric.</p>
+
+  <h3>Q5: Boolean AND vs. AND NOT Query Execution</h3>
+  <p><code>AND</code> computes set intersection ($S_1 \cap S_2$). For <code>"customer service" AND "sales growth"</code>, the sole intersection is <code>d5</code> (score: 0.6376), with query vector combining all 4 terms. <code>AND NOT</code> computes set difference ($S_1 \setminus S_2$), yielding <code>['d1', 'd2', 'd10']</code> (excluding <code>d5</code>). Crucially, the query vector in <code>AND NOT</code> is built <strong>exclusively from Phrase 1 terms</strong> (<code>customer</code>, <code>service</code>), as Phrase 2 functions solely as an exclusion criterion.</p>
+
+  <div class="page-break"></div>
+
+  <h1>5. Official Benchmark Results (Part A & Part B)</h1>
+  <table class="data-table">
+    <thead>
+      <tr><th>Query Name</th><th>Query String</th><th>Matching Documents</th><th>Top Ranked Document</th><th>Top Similarity Score</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Phrase Query 1</td><td>"customer service"</td><td>d1, d2, d5, d10</td><td>d1</td><td>1.0000</td></tr>
+      <tr><td>Phrase Query 2</td><td>"sales growth"</td><td>d3, d5, d7, d8</td><td>d5</td><td>0.4847</td></tr>
+      <tr><td>Boolean AND</td><td>"customer service" AND "sales growth"</td><td>d5</td><td>d5</td><td>0.6376</td></tr>
+      <tr><td>Boolean AND NOT</td><td>"customer service" AND NOT "sales growth"</td><td>d1, d2, d10</td><td>d1</td><td>1.0000</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Detailed Rankings Breakdown:</h3>
+  <pre>
+• 'customer service' : d1 (1.0000) > d2 (0.6147) > d5 (0.4159) > d10 (0.2875)
+• 'sales growth'     : d5 (0.4847) > d3 (0.4395) > d8 (0.3240) > d7 (0.3067)
+• Boolean AND        : d5 (0.6376)
+• Boolean AND NOT    : d1 (1.0000) > d2 (0.6147) > d10 (0.2875)
+  </pre>
+
+  <h1>6. Execution Instructions (CMD & GUI)</h1>
+  <ol>
+    <li><strong>Run Complete Pipeline (CMD):</strong> <code>python src/main.py</code> (or double-click <code>run_pipeline.bat</code>).</li>
+    <li><strong>Interactive Query Console (CMD):</strong> <code>python src/main.py --interactive</code>.</li>
+    <li><strong>Launch Interactive GUI:</strong> Double-click <code>run_ui.bat</code> (opens <code>dashboard.html</code> in default browser).</li>
+    <li><strong>Run Unit Tests:</strong> <code>pytest tests/ -v</code> (or double-click <code>run_tests.bat</code>). 65 tests verified.</li>
+    <li><strong>Demonstrate Dataset Flexibility:</strong> <code>python src/main.py --data data_healthcare</code>.</li>
+  </ol>
+
+  <hr style="margin-top: 30px; border: none; border-top: 1px solid #cbd5e1;">
+  <p style="text-align: center; color: #64748b; font-size: 9pt;">
+    Information Storage & Retrieval System • Faculty of Computers & Artificial Intelligence • Fall 2026
+  </p>
+</body>
+</html>

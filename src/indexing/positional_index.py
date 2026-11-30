@@ -1,6 +1,15 @@
 
 from collections import defaultdict
-from typing import Dict, List
+import re
+from typing import Dict, List, Any
+
+
+def _doc_sort_key(doc_id: str) -> Any:
+    """Robust natural sorting key supporting both 'd1..d10' and arbitrary names ('patient_1', etc.)."""
+    if doc_id.startswith("d") and doc_id[1:].isdigit():
+        return (0, int(doc_id[1:]))
+    parts = re.split(r'(\d+)', doc_id)
+    return (1, [int(p) if p.isdigit() else p.lower() for p in parts])
 
 from src.contracts import (
     TokenizedDocumentsContract,
@@ -55,7 +64,7 @@ def _build_with_python(
             doc_id: sorted(index[term][doc_id])
             for doc_id in sorted(
                 index[term],
-                key=lambda item: int(item[1:]),
+                key=_doc_sort_key,
             )
         }
         for term in sorted(index)
@@ -107,7 +116,7 @@ def _build_with_spark(
             doc_id: positions
             for doc_id, positions in sorted(
                 postings,
-                key=lambda item: int(item[0][1:]),
+                key=lambda item: _doc_sort_key(item[0]),
             )
         }
         for term, postings in sorted(grouped, key=lambda item: item[0])

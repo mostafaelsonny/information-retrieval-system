@@ -97,6 +97,7 @@ def test_repeated_terms_preserve_positions():
 
 
 def test_spark_matches_python(tokenized_documents, python_index):
+    pytest.importorskip("pyspark")
     spark_index = build_positional_index(
         tokenized_documents,
         use_spark=True,
