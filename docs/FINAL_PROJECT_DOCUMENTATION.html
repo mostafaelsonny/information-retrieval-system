@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Storage and Retrieval System — Project Documentation (Business)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 20mm 16mm;
+      @bottom-center {
+        content: "Information Storage and Retrieval System – Business  |  Page " counter(page) " of " counter(pages);
+        font-family: 'Inter', sans-serif;
+        font-size: 8.5pt;
+        color: #64748b;
+        border-top: 1px solid #cbd5e1;
+        padding-top: 6px;
+        width: 100%;
+      }
+    }
+    @page :first {
+      @bottom-center { content: none; }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #1e293b;
+      line-height: 1.55;
+      font-size: 10pt;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .doc-wrapper {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Screen-only print bar */
+    .no-print {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+    .no-print button {
+      background: white;
+      color: #1e3a8a;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      min-height: 248mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      page-break-after: always;
+      break-after: page;
+      padding: 6px 4px;
+    }
+    .cover-kicker {
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #2563eb;
+      margin-bottom: 6px;
+    }
+    .cover-title {
+      font-size: 23pt;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 0 0 6px;
+      line-height: 1.15;
+    }
+    .cover-domain {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 4px;
+    }
+    .cover-sub {
+      font-size: 10.5pt;
+      color: #475569;
+      margin: 0 0 14px;
+    }
+    .cover-divider {
+      width: 80px;
+      height: 3.5px;
+      background: #2563eb;
+      border-radius: 2px;
+      margin: 0 auto 14px;
+    }
+    .cover-card {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      text-align: left;
+      background: #f8fafc;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .cover-card h3 {
+      margin: 0 0 6px;
+      font-size: 10pt;
+      color: #1e3a8a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+    }
+    .cover-card table {
+      margin: 4px 0 0;
+      font-size: 8.1pt;
+    }
+    .cover-card th, .cover-card td {
+      padding: 4px 7px;
+    }
+    .qa-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 14px;
+    }
+
+    /* Section Headings */
+    h1.part-title {
+      font-size: 17pt;
+      font-weight: 800;
+      color: #1e3a8a;
+      border-bottom: 2.5px solid #1e3a8a;
+      padding-bottom: 6px;
+      margin: 22px 0 12px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h2.section-title {
+      font-size: 12.5pt;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin: 18px 0 8px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h3.sub-title {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 12px 0 6px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p { margin: 5px 0 8px; }
+    ul, ol { margin: 5px 0 10px 20px; padding: 0; }
+    li { margin-bottom: 4px; }
+
+    /* Callout Formula Box */
+    .formula-box {
+      background: #eff6ff;
+      border-left: 4px solid #1e3a8a;
+      padding: 9px 16px;
+      margin: 10px 0 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 10.5pt;
+      color: #0f172a;
+      border-radius: 0 6px 6px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .formula-box code, code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9pt;
+      color: #0f172a;
+    }
+    .formula-box code { background: transparent; font-size: 10pt; }
+
+    /* Code Block */
+    pre.code-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #2563eb;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.3pt;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      margin: 8px 0 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 9pt;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 6px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e8eef7;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+    td.num, th.num { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 8.6pt; }
+    tr.sum-row td { background: #eff6ff !important; font-weight: 800; color: #1e3a8a; }
+
+    /* Architecture Flow Box */
+    .arch-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.3pt;
+      line-height: 1.45;
+      white-space: pre;
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Figure / Screenshot Blocks */
+    .figure-block {
+      margin: 12px 0 16px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .figure-block img {
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      height: auto;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-block.tall img {
+      max-height: 460px;
+    }
+    .figure-caption {
+      margin-top: 6px;
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .figure-note {
+      margin-top: 3px;
+      font-size: 9pt;
+      color: #334155;
+      text-align: left;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .badge-pass {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-size: 8.5pt;
+    }
+
+    @media print {
+      .doc-wrapper { padding: 0; max-width: 100%; }
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="doc-wrapper">
+
+  <!-- Print Trigger (screen only) -->
+  <div class="no-print">
+    <span><strong>IR System — Final Submission Documentation (Business Domain)</strong></span>
+    <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+  </div>
+
+  <!-- ==================== COVER PAGE ==================== -->
+  <div class="cover-page">
+    <div class="cover-kicker">Information Storage &amp; Retrieval — Fall 2026</div>
+    <h1 class="cover-title">Information Storage and Retrieval System</h1>
+    <div class="cover-domain">Project Domain: Business</div>
+    <div class="cover-sub">PySpark-Based Positional Indexing &amp; Vector Space Retrieval Application<br>Comprehensive Project Documentation &amp; Evaluation Report</div>
+    <div class="cover-divider"></div>
+
+    <div class="cover-card">
+      <h3>Project Identification &amp; Team Roster</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:7%;">No.</th>
+            <th style="width:24%;">Team Member</th>
+            <th style="width:36%;">Engineering Role</th>
+            <th style="width:33%;">Owned Modules</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">1</td>
+            <td><strong>Mostafa</strong> (Team Lead)</td>
+            <td>Architecture, Integration &amp; Quality Governance</td>
+            <td><code>src/main.py</code>, <code>contracts.py</code>, <code>display.py</code>, Docs</td>
+          </tr>
+          <tr>
+            <td class="num">2</td>
+            <td><strong>Monzer</strong></td>
+            <td>Data Preprocessing &amp; PySpark Indexing Engineer</td>
+            <td><code>document_loader.py</code>, <code>tokenizer.py</code>, <code>positional_index.py</code></td>
+          </tr>
+          <tr>
+            <td class="num">3</td>
+            <td><strong>Ebrahim</strong></td>
+            <td>Information Statistics Engineer</td>
+            <td><code>term_statistics.py</code> (TF, WTF, DF, IDF)</td>
+          </tr>
+          <tr>
+            <td class="num">4</td>
+            <td><strong>Rovan</strong></td>
+            <td>Vector Space Model &amp; Normalization Engineer</td>
+            <td><code>tfidf.py</code>, <code>normalization.py</code></td>
+          </tr>
+          <tr>
+            <td class="num">5</td>
+            <td><strong>Febronia</strong></td>
+            <td>Retrieval, Boolean Logic &amp; Ranking Engineer</td>
+            <td><code>phrase_query.py</code>, <code>boolean_query.py</code>, <code>similarity.py</code>, <code>ranking.py</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cover-card">
+      <h3>Coversheet Requirements &amp; Bonus Verification Matrix (15 Mandatory + 2 Bonus Marks)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Coversheet Item</th>
+            <th>Verified Project Evidence</th>
+            <th class="num" style="width:12%;">Marks</th>
+            <th class="num" style="width:12%;">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Spark Application</td><td>Distributed PySpark RDD positional index builder (<code>_build_with_spark</code>)</td><td class="num">1.5</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>2. Dataset Import</td><td>Dynamic <code>.txt</code> folder ingestion supporting arbitrary counts and filenames</td><td class="num">1.0</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>3. Mandatory Positional Index</td><td>1-based sequential positions stored per term and document ID</td><td class="num">2.5</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>4. Query Processing</td><td>Term search, consecutive phrase queries, Boolean <code>AND</code> &amp; <code>AND NOT</code></td><td class="num">2.0</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>5. TF, DF and IDF</td><td>Raw TF, logarithmic Weighted TF, DF, and base-10 IDF</td><td class="num">2.0</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>6. TF-IDF and Normalization</td><td>TF-IDF matrix, L2 vector lengths, unit-normalized matrix (L2 = 1.0000)</td><td class="num">2.0</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>7. Similarity and Ranking</td><td>Normalized dot-product cosine similarity &amp; descending rank order</td><td class="num">2.0</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr><td>8. Results Presentation</td><td>Formatted tables, CMD output, saved files, and interactive Web GUI</td><td class="num">2.0</td><td class="num"><span class="badge-pass">✓</span></td></tr>
+          <tr class="sum-row"><td colspan="2">Bonus 1: Graphical User Interface (Dataset import, query entry, mode selection)</td><td class="num">+1.0</td><td class="num">✓</td></tr>
+          <tr class="sum-row"><td colspan="2">Bonus 2: Dataset Flexibility (Verified live on 5-doc Healthcare domain)</td><td class="num">+1.0</td><td class="num">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ==================== PROJECT OVERVIEW & ARCHITECTURE ==================== -->
+  <h1 class="part-title">Project Overview &amp; System Architecture</h1>
+  <p>
+    This project implements a complete Information Storage and Retrieval (IR) search engine written in <strong>Python</strong>.
+    It utilizes <strong>Apache PySpark</strong> (with a verified native Python engine) to construct the mandatory <strong>Positional Inverted Index</strong>,
+    computes logarithmic TF-IDF vector representations with Euclidean (L<sub>2</sub>) normalization, and provides both a <strong>Command-Line Interface (CMD)</strong>
+    and an interactive <strong>Web Graphical User Interface (GUI)</strong>. Users can import any folder of <code>.txt</code> documents, run single-term,
+    phrase, or Boolean (<code>AND</code>, <code>AND NOT</code>) queries, inspect all calculation matrices, and view ranked documents with exact cosine similarity scores.
+  </p>
+
+  <h2 class="section-title">The Business Dataset (d1 to d10)</h2>
+  <p>The primary Business collection consists of <strong>10 text documents</strong> (<code>d1.txt</code> to <code>d10.txt</code>). These are the exact document texts processed by the system:</p>
+  <table>
+    <thead>
+      <tr><th style="width:9%;">Doc</th><th>Document Text</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>d1</strong></td><td>customer service</td></tr>
+      <tr><td><strong>d2</strong></td><td>customer service improves customer satisfaction</td></tr>
+      <tr><td><strong>d3</strong></td><td>sales growth strategy improves revenue</td></tr>
+      <tr><td><strong>d4</strong></td><td>market research identifies customer needs and trends</td></tr>
+      <tr><td><strong>d5</strong></td><td>customer service drives sales growth customer service improves sales</td></tr>
+      <tr><td><strong>d6</strong></td><td>market research supports business strategy</td></tr>
+      <tr><td><strong>d7</strong></td><td>product development improves sales growth through customer feedback</td></tr>
+      <tr><td><strong>d8</strong></td><td>sales growth sales performance reflects market research and business trends</td></tr>
+      <tr><td><strong>d9</strong></td><td>product development product design improves customer satisfaction</td></tr>
+      <tr><td><strong>d10</strong></td><td>customer service improves customer satisfaction business operations market strategy research</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">How the Text is Prepared (Preprocessing Rules)</h2>
+  <ul>
+    <li>All characters are converted to <strong>lowercase</strong>.</li>
+    <li>Text is split strictly on <strong>whitespace</strong> into tokens (terms), producing <strong>68 total token occurrences</strong> across all 10 documents.</li>
+    <li>Token positions start at <strong>1</strong> (1-based indexing), counted sequentially from left to right.</li>
+    <li>Repeated occurrences inside a document are preserved in their exact positional order.</li>
+    <li>The pipeline applies <strong>no stemming</strong> and <strong>no stop-word removal</strong> (preserving words such as <code>and</code> and <code>through</code>, and keeping <code>improve</code>/<code>improves</code> distinct if present).</li>
+    <li>After tokenization and indexing, the Business collection yields exactly <strong>25 unique vocabulary terms</strong>.</li>
+  </ul>
+
+  <h2 class="section-title">System Architecture &amp; Data Pipeline</h2>
+  <div class="arch-box">+---------------------------------------------------------------------------------------+
+| INPUT: Folder of .txt Files (e.g., data/ -> d1..d10 [N=10] OR custom/healthcare [N=5]) |
++---------------------------------------------------------------------------------------+
+                                          |
+                                          v
++---------------------------------------------------------------------------------------+
+| 1. Preprocessing (document_loader.py, tokenizer.py)                                   |
+|    Dynamic .txt import -> Lowercase -> Whitespace split -> (term, 1-based pos) tuples |
++---------------------------------------------------------------------------------------+
+                                          |
+                                          v
++---------------------------------------------------------------------------------------+
+| 2. Distributed Indexing (positional_index.py via Apache PySpark RDDs)                 |
+|    parallelize -> map((term, doc), [pos]) -> reduceByKey -> groupByKey                |
+|    Output: { term: { doc_id: [pos1, pos2, ...] } }                                    |
++---------------------------------------------------------------------------------------+
+                                          |
+                                          v
++---------------------------------------------------------------------------------------+
+| 3. Statistical Weighting &amp; Vector Space Model (term_statistics.py, tfidf.py, norm)    |
+|    Raw TF -> WTF = 1 + log10(TF) -> DF -> IDF = log10(N/DF) -> TF-IDF = WTF * IDF     |
+|    L2 Length |D| = sqrt(sum(TF-IDF^2)) -> Normalized TF-IDF = TF-IDF / |D| (|D|=1.0)  |
++---------------------------------------------------------------------------------------+
+                                          |
+                                          v
++---------------------------------------------------------------------------------------+
+| 4. Query Processing, Similarity &amp; Ranking (phrase_query, boolean_query, similarity)   |
+|    Term Search | Phrase Search (pos_{i+1} = pos_i + 1) | Boolean AND / AND NOT        |
+|    Cosine Similarity = sum(Q_norm * D_norm) -> Descending Rank (Tie-break: doc ID)    |
++---------------------------------------------------------------------------------------+</div>
+
+  <div class="page-break"></div>
+
+  <h2 class="section-title">Role of Apache PySpark in Distributed Index Construction</h2>
+  <p>
+    Building a positional inverted index across large corpora in single-threaded memory creates bottlenecks. Our system implements distributed construction in <code>src/indexing/positional_index.py</code> using <strong>PySpark RDD transformations</strong>:
+  </p>
+  <ol>
+    <li><strong>Parallel Distribution:</strong> Token tuples <code>(term, doc_id, position)</code> are parallelized into an RDD across worker partitions via <code>spark.sparkContext.parallelize(records)</code>.</li>
+    <li><strong>Keyed Position Aggregation:</strong> Records are mapped to composite keys <code>((term, doc_id), [position])</code> and merged across partitions with <code>reduceByKey</code>, then sorted per document via <code>mapValues(sorted)</code>.</li>
+    <li><strong>Inverted Dictionary Grouping:</strong> Finally, <code>groupByKey()</code> groups all <code>(doc_id, positions)</code> pairs by <code>term</code> to construct the complete positional index.</li>
+  </ol>
+  <pre class="code-block"># Core PySpark RDD Positional Index Pipeline (src/indexing/positional_index.py)
+rdd = spark.sparkContext.parallelize(records)
+grouped = (
+    rdd
+    .map(lambda record: ((record[0], record[1]), [record[2]]))
+    .reduceByKey(lambda left, right: left + right)
+    .mapValues(sorted)
+    .map(lambda item: (item[0][0], (item[0][1], item[1])))
+    .groupByKey()
+    .collect()
+)</pre>
+
+  <h2 class="section-title">Query Processing &amp; Ranking Rules</h2>
+  <ul>
+    <li><strong>Mandatory Positional Index:</strong> In compliance with the updated course specification, the Positional Index is the sole indexing structure used across all retrieval modes.</li>
+    <li><strong>Term Search &amp; Phrase Queries:</strong> Single words return all postings and positions; multi-word phrases verify consecutive positions where each word appears immediately after the previous one (<code>pos(w_{i+1}) = pos(w_i) + 1</code>).</li>
+    <li><strong>Boolean Queries (<code>AND</code> / <code>AND NOT</code>):</strong> Set intersection (<code>A ∩ B</code>) and set difference (<code>A \ B</code>) are evaluated on phrase matching results in <code>boolean_query.py</code>.</li>
+    <li><strong>Asymmetric Scoring for <code>AND NOT</code>:</strong> Terms under <code>NOT</code> act purely as an exclusion filter and are <strong>excluded from the query vector</strong>.</li>
+    <li><strong>Numerical Precision:</strong> All intermediate TF-IDF, length, and cosine calculations run in full 64-bit IEEE floating-point precision and are displayed rounded to <strong>4 decimal places</strong>.</li>
+  </ul>
+
+  <!-- ==================== PART 1: REQUIRED TABLES ==================== -->
+  <div class="page-break"></div>
+  <h1 class="part-title">Part 1 – Required Tables and Calculation Screenshots</h1>
+  <p>
+    This section presents the seven core indexing and vector-space tables produced by our application on the Business dataset (<code>N = 10</code> documents, <code>25</code> unique vocabulary terms, base-10 logarithms). All screenshots were captured directly from the live English Web GUI (<code>dashboard.html</code>).
+  </p>
+
+  <h2 class="section-title">Screenshot 1 – Positional Index</h2>
+  <p><strong>What it shows.</strong> The Positional Index maps every term in the vocabulary to each document that contains it along with all 1-based token positions in ascending order. Each term card states the document count, followed by color-coded document pills (e.g., red <code>d1</code>, orange <code>d2</code>, green <code>d5</code>) and their position lists.</p>
+  <p><strong>How to read it.</strong> In <code>d5</code> (<em>"customer service drives sales growth customer service improves sales"</em>), <code>customer</code> appears at positions <code>1</code> and <code>6</code>, so the index displays <code>d5 → [1, 6]</code> (Figure 1a). Similarly, <code>sales</code> appears at <code>[4, 9]</code> in <code>d5</code> and <code>[1, 3]</code> in <code>d8</code> (Figure 1c).</p>
+  <p><strong>Why it is important.</strong> Exact token positions enable the engine to verify word adjacency for phrase queries rather than merely checking whether words co-occur anywhere in a document.</p>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_1a_positional_index_1.png" alt="Figure 1a Positional Index terms and to development">
+    <div class="figure-caption">Figure 1a. Full Positional Index – terms <em>and</em> to <em>development</em>.</div>
+    <div class="figure-note">Notice <code>customer</code> appears across 7 documents with repeated occurrences preserved in <code>d2 ([1, 4])</code>, <code>d5 ([1, 6])</code>, and <code>d10 ([1, 4])</code>.</div>
+  </div>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_1b_positional_index_2.png" alt="Figure 1b Positional Index terms drives to improves">
+    <div class="figure-caption">Figure 1b. Full Positional Index – terms <em>drives</em> to <em>improves</em>.</div>
+    <div class="figure-note"><code>growth</code> appears in <code>d3 [2]</code>, <code>d5 [5]</code>, <code>d7 [5]</code>, and <code>d8 [2]</code>, immediately following <code>sales</code> in each of those documents.</div>
+  </div>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_1b_positional_index_3.png" alt="Figure 1c Positional Index terms reflects to satisfaction">
+    <div class="figure-caption">Figure 1c. Full Positional Index – terms <em>reflects</em> to <em>satisfaction</em>.</div>
+    <div class="figure-note"><code>revenue</code> appears exclusively in <code>d3</code> at position <code>[5]</code>, whereas <code>sales</code> appears in <code>d3</code>, <code>d5</code>, <code>d7</code>, and <code>d8</code>.</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2 class="section-title">Screenshot 2 – Term Frequency (TF) Matrix</h2>
+  <p><strong>What it shows.</strong> Raw Term Frequency (<code>TF</code>) counts how many times each term occurs inside each document. The matrix contains <strong>25 rows (terms) × 10 columns (documents)</strong>, where <code>0</code> indicates absence.</p>
+  <p><strong>Why we use it.</strong> TF quantifies the local prominence of a term inside an individual document.</p>
+  <p><strong>Examples from our dataset.</strong> In Figure 2, <code>customer</code> has <code>TF = 2</code> in <code>d2</code>, <code>d5</code>, and <code>d10</code>, and <code>TF = 1</code> in <code>d1</code>, <code>d4</code>, <code>d7</code>, and <code>d9</code>. Meanwhile, <code>product</code> has <code>TF = 2</code> in <code>d9</code> and <code>TF = 1</code> in <code>d7</code>.</p>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_2_raw_tf.png" alt="Figure 2 Raw TF matrix">
+    <div class="figure-caption">Figure 2. Term Frequency (TF) matrix (raw counts: 25 terms × 10 documents).</div>
+  </div>
+
+  <h2 class="section-title">Screenshot 3 – Weighted TF Matrix</h2>
+  <p><strong>What it shows.</strong> Logarithmic term-frequency weighting dampens raw repetition counts so repeated occurrences do not scale importance linearly.</p>
+  <div class="formula-box">
+    Weighted TF = 1 + log<sub>10</sub>(TF) &nbsp; when TF &gt; 0 &nbsp;&nbsp;|&nbsp;&nbsp; Weighted TF = 0 &nbsp; when TF = 0
+  </div>
+  <table>
+    <thead>
+      <tr><th>Raw TF</th><th>Calculation</th><th class="num">Weighted TF</th><th>Dataset Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">0</td><td>No occurrence (assigned 0)</td><td class="num">0.0000</td><td><code>sales</code> in d1, d2</td></tr>
+      <tr><td class="num">1</td><td>1 + log<sub>10</sub>(1) = 1 + 0</td><td class="num">1.0000</td><td><code>customer</code> in d1; <code>growth</code> in d5</td></tr>
+      <tr><td class="num">2</td><td>1 + log<sub>10</sub>(2) = 1 + 0.3010</td><td class="num">1.3010</td><td><code>customer</code> in d2, d5, d10; <code>sales</code> in d5, d8</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_3_weighted_tf.png" alt="Figure 3 Weighted TF matrix">
+    <div class="figure-caption">Figure 3. Weighted TF matrix (1 + log<sub>10</sub>(TF) when TF &gt; 0, else 0).</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2 class="section-title">Screenshot 4 – DF and IDF</h2>
+  <p><strong>What it shows.</strong> Document Frequency (<code>DF</code>) is the number of distinct documents containing a term. Inverse Document Frequency (<code>IDF</code>) measures how rare and informative a term is across the entire collection.</p>
+  <div class="formula-box">
+    IDF(t) = log<sub>10</sub>( N / DF(t) ) &nbsp;&nbsp; where N = 10 documents
+  </div>
+  <p><strong>Examples from our dataset.</strong></p>
+  <ul>
+    <li><code>customer</code>: <code>DF = 7</code> → <code>IDF = log10(10 / 7) = 0.1549</code> (common across 7 of 10 documents; low weight).</li>
+    <li><code>service</code>, <code>sales</code>, <code>growth</code>: <code>DF = 4</code> → <code>IDF = log10(10 / 4) = 0.3979</code> (moderate specificity).</li>
+    <li><code>and</code>, <code>trends</code>, <code>development</code>, <code>product</code>: <code>DF = 2</code> → <code>IDF = log10(10 / 2) = 0.6990</code>.</li>
+    <li><code>drives</code>, <code>feedback</code>, <code>revenue</code>, <code>design</code>: <code>DF = 1</code> → <code>IDF = log10(10 / 1) = 1.0000</code> (unique to one document; maximum weight).</li>
+  </ul>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_4_df_idf.png" alt="Figure 4 DF and IDF table">
+    <div class="figure-caption">Figure 4. Document Frequency (DF) and Inverse Document Frequency (IDF) table (N = 10).</div>
+  </div>
+
+  <h2 class="section-title">Screenshot 5 – TF-IDF Matrix</h2>
+  <p><strong>What it shows.</strong> The TF-IDF matrix combines local prominence inside a document (<code>Weighted TF</code>) with global rarity across the collection (<code>IDF</code>).</p>
+  <div class="formula-box">
+    TF-IDF(t, D) = Weighted TF(t, D) × IDF(t)
+  </div>
+  <p><strong>Examples from our dataset.</strong> In <code>d5</code>: <code>customer</code> gets <code>1.3010 × 0.1549 = 0.2015</code> (repeated, yet common across 7 docs), <code>service</code> gets <code>1.3010 × 0.3979 = 0.5177</code>, and <code>drives</code> gets <code>1.0000 × 1.0000 = 1.0000</code> because it appears only in <code>d5</code>.</p>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_5_tfidf.png" alt="Figure 5 TF-IDF matrix">
+    <div class="figure-caption">Figure 5. TF-IDF matrix (Weighted TF × IDF) – unnormalized term weights across d1 to d10.</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2 class="section-title">Screenshot 6 – Document Vector Lengths</h2>
+  <p><strong>What it shows.</strong> Every document is represented as a 25-dimensional TF-IDF vector. Its Euclidean (L<sub>2</sub>) length measures the vector's magnitude prior to normalization.</p>
+  <div class="formula-box">
+    Vector Length |D| = √( sum of squared TF-IDF values in document D )
+  </div>
+  <p><strong>Example (d1).</strong> Document <code>d1</code> contains only <code>customer</code> (<code>0.1549</code>) and <code>service</code> (<code>0.3979</code>). Its length is √(0.1549² + 0.3979²) = <strong>0.4270</strong> (shortest vector). In contrast, <code>d8</code> contains 9 distinct terms including rare terms <code>performance</code> and <code>reflects</code>, yielding the longest vector (<strong>1.9984</strong>).</p>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_6_doc_lengths.png" alt="Figure 6 Document vector lengths">
+    <div class="figure-caption">Figure 6. Euclidean (L2) Document Vector Lengths for all 10 documents (d1 = 0.4270 to d8 = 1.9984).</div>
+  </div>
+
+  <h2 class="section-title">Screenshot 7 – Normalized TF-IDF Matrix</h2>
+  <p><strong>What it shows.</strong> Each TF-IDF cell in a document column is divided by that document's Euclidean vector length, mapping every document onto the unit hypersphere.</p>
+  <div class="formula-box">
+    Normalized TF-IDF(t, D) = TF-IDF(t, D) ÷ Vector Length |D|
+  </div>
+  <p><strong>Why we normalize before similarity.</strong> Without normalization, longer documents like <code>d8</code> or <code>d10</code> accumulate larger raw sums merely from having more words. Dividing by <code>|D|</code> ensures every document vector has an exact L2 unit norm of <strong>1.0000</strong> (verified in the green summary row of Figure 7).</p>
+  <p><strong>Example.</strong> <code>service</code> has TF-IDF <code>0.3979</code> in both <code>d1</code> and <code>d2</code>. After normalization, it becomes <code>0.3979 ÷ 0.4270 = 0.9319</code> in <code>d1</code> versus <code>0.3979 ÷ 0.7222 = 0.5510</code> in <code>d2</code>.</p>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20A/fig_7_normalized_tfidf.png" alt="Figure 7 Normalized TF-IDF matrix">
+    <div class="figure-caption">Figure 7. Normalized TF-IDF matrix with L2 Unit Norm = 1.0000 verified across all 10 columns.</div>
+  </div>
+
+  <!-- ==================== PART 2: QUERY RESULTS ==================== -->
+  <div class="page-break"></div>
+  <h1 class="part-title">Part 2 – Required Query Screenshots &amp; Ranking Calculations</h1>
+  <p>
+    All retrieval queries operate strictly on the Positional Index. For each query, the system first extracts matching documents, converts the query into a normalized TF-IDF unit vector, computes the cosine similarity dot product only for matched documents, and sorts the results from highest similarity to lowest.
+  </p>
+
+  <!-- Query 1 -->
+  <h2 class="section-title">Query 1 (Phrase Search): <code>customer service</code></h2>
+  <p><strong>What the query asks.</strong> Retrieve all documents where <code>customer</code> is immediately followed by <code>service</code> (offset +1).</p>
+  <p><strong>Matched documents:</strong> <code>d1</code> (pos 1), <code>d2</code> (pos 1), <code>d5</code> (positions 1 and 6), and <code>d10</code> (pos 1). Documents <code>d4</code>, <code>d7</code>, and <code>d9</code> contain <code>customer</code> without <code>service</code> and do not match. Query vector length |Q| = <strong>0.4270</strong>.</p>
+  <table>
+    <thead>
+      <tr><th class="num">Rank</th><th>Document</th><th>Starting Positions (Token Ranges)</th><th class="num">Vector Length |D|</th><th class="num">Cosine Similarity</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">1</td><td><strong>d1</strong></td><td>[1] (1-2)</td><td class="num">0.4270</td><td class="num"><strong>1.0000</strong></td></tr>
+      <tr><td class="num">2</td><td><strong>d2</strong></td><td>[1] (1-2)</td><td class="num">0.7222</td><td class="num"><strong>0.6147</strong></td></tr>
+      <tr><td class="num">3</td><td><strong>d5</strong></td><td>[1, 6] (1-2, 6-7)</td><td class="num">1.3358</td><td class="num"><strong>0.4159</strong></td></tr>
+      <tr><td class="num">4</td><td><strong>d10</strong></td><td>[1] (1-2)</td><td class="num">1.5444</td><td class="num"><strong>0.2875</strong></td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20B/fig_8a_phrase1_results.png" alt="Figure 8a Phrase Query 1 results">
+    <div class="figure-caption">Figure 8a. Phrase Query 1 (<code>"customer service"</code>) – matched documents, highlighted phrases, and positional ranges.</div>
+  </div>
+
+  <div class="figure-block tall">
+    <img src="../screenshots/Part%20B/fig_8b_phrase1_ranking_details.png" alt="Figure 8b Phrase Query 1 ranking details">
+    <div class="figure-caption">Figure 8b. Ranking Details for <code>"customer service"</code> – query vector, DF/IDF, per-document dot product tables, and final ranking.</div>
+  </div>
+
+  <!-- Query 2 -->
+  <div class="page-break"></div>
+  <h2 class="section-title">Query 2 (Phrase Search): <code>sales growth</code></h2>
+  <p><strong>What the query asks.</strong> Retrieve all documents containing the contiguous phrase <code>"sales growth"</code>.</p>
+  <p><strong>Matched documents:</strong> <code>d3</code> (pos 1), <code>d5</code> (pos 4), <code>d7</code> (pos 4), and <code>d8</code> (pos 1). Since both <code>sales</code> and <code>growth</code> have <code>DF = 4</code> and <code>IDF = 0.3979</code>, query vector length |Q| = <strong>0.5628</strong> and each normalized query weight equals <strong>0.7071</strong>.</p>
+  <table>
+    <thead>
+      <tr><th>Document / Term</th><th class="num">Raw TF</th><th class="num">Weighted TF</th><th class="num">TF-IDF</th><th class="num">Normalized TF-IDF</th><th class="num">Query Weight</th><th class="num">Product</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>d5 / sales</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.5177</td><td class="num">0.3876</td><td class="num">0.7071</td><td class="num">0.2741</td></tr>
+      <tr><td>d5 / growth</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.2979</td><td class="num">0.7071</td><td class="num">0.2107</td></tr>
+      <tr class="sum-row"><td colspan="6">d5 similarity (Rank 1)</td><td class="num">0.4847</td></tr>
+      <tr><td>d3 / sales</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.3108</td><td class="num">0.7071</td><td class="num">0.2198</td></tr>
+      <tr><td>d3 / growth</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.3108</td><td class="num">0.7071</td><td class="num">0.2198</td></tr>
+      <tr class="sum-row"><td colspan="6">d3 similarity (Rank 2)</td><td class="num">0.4395</td></tr>
+      <tr><td>d8 / sales</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.5177</td><td class="num">0.2591</td><td class="num">0.7071</td><td class="num">0.1832</td></tr>
+      <tr><td>d8 / growth</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.1991</td><td class="num">0.7071</td><td class="num">0.1408</td></tr>
+      <tr class="sum-row"><td colspan="6">d8 similarity (Rank 3)</td><td class="num">0.3240</td></tr>
+      <tr><td>d7 / sales</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.2169</td><td class="num">0.7071</td><td class="num">0.1533</td></tr>
+      <tr><td>d7 / growth</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.2169</td><td class="num">0.7071</td><td class="num">0.1533</td></tr>
+      <tr class="sum-row"><td colspan="6">d7 similarity (Rank 4)</td><td class="num">0.3067</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20B/fig_9_phrase2_results.png" alt="Figure 9 Phrase Query 2 results">
+    <div class="figure-caption">Figure 9. Phrase Query 2 (<code>"sales growth"</code>) – ranked documents <code>d5 &gt; d3 &gt; d8 &gt; d7</code>.</div>
+  </div>
+
+  <!-- Query 3 -->
+  <div class="page-break"></div>
+  <h2 class="section-title">Query 3 (Boolean AND): <code>customer service AND sales growth</code></h2>
+  <p><strong>What the query asks.</strong> Find documents containing both the exact phrase <code>"customer service"</code> and the exact phrase <code>"sales growth"</code>.</p>
+  <p><strong>Matched documents.</strong> Intersecting Phrase 1 (<code>{d1, d2, d5, d10}</code>) and Phrase 2 (<code>{d3, d5, d7, d8}</code>) yields only <strong>d5</strong>. Documents <code>d1, d2, d10</code> lack <code>"sales growth"</code>, while <code>d3, d7, d8</code> lack <code>"customer service"</code>.</p>
+  <p><strong>Scoring breakdown for d5 (Query vector length |Q| = 0.7064, Doc length |d5| = 1.3358).</strong> All four positive query terms are scored:</p>
+  <table>
+    <thead>
+      <tr><th>Term</th><th class="num">Raw TF</th><th class="num">Weighted TF</th><th class="num">TF-IDF</th><th class="num">Normalized TF-IDF</th><th class="num">Query Weight</th><th class="num">Product</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>customer</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.2015</td><td class="num">0.1509</td><td class="num">0.2193</td><td class="num">0.0331</td></tr>
+      <tr><td>service</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.5177</td><td class="num">0.3876</td><td class="num">0.5633</td><td class="num">0.2183</td></tr>
+      <tr><td>sales</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.5177</td><td class="num">0.3876</td><td class="num">0.5633</td><td class="num">0.2183</td></tr>
+      <tr><td>growth</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.2979</td><td class="num">0.5633</td><td class="num">0.1678</td></tr>
+      <tr class="sum-row"><td colspan="6">Final Similarity (Rank 1: d5)</td><td class="num">0.6376</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20B/fig_10a_and_results.png" alt="Figure 10a Boolean AND results">
+    <div class="figure-caption">Figure 10a. Query 3 results (<code>customer service AND sales growth</code>) – <code>d5</code> matched at positions [1, 6] and [4].</div>
+  </div>
+
+  <div class="figure-block tall">
+    <img src="../screenshots/Part%20B/fig_10b_and_ranking_details.png" alt="Figure 10b Boolean AND ranking details">
+    <div class="figure-caption">Figure 10b. Ranking Details for Query 3 – 4-term query vector (|Q| = 0.7064), DF/IDF, and scoring table of <code>d5</code> (0.6376).</div>
+  </div>
+
+  <!-- Query 4 -->
+  <div class="page-break"></div>
+  <h2 class="section-title">Query 4 (Boolean AND NOT): <code>customer service AND NOT sales growth</code></h2>
+  <p><strong>What the query asks.</strong> Find documents containing the exact phrase <code>"customer service"</code> that do <strong>not</strong> contain the exact phrase <code>"sales growth"</code>.</p>
+  <p><strong>Matched documents.</strong> Starting from <code>{d1, d2, d5, d10}</code> and subtracting <code>{d3, d5, d7, d8}</code> removes <code>d5</code>, returning <strong>d1, d2, and d10</strong>.</p>
+  <p><strong>Asymmetric Scoring Rule.</strong> Because <code>"sales growth"</code> appears under <code>NOT</code>, it acts purely as an exclusion filter. Only <code>customer</code> and <code>service</code> form the query vector (|Q| = <strong>0.4270</strong>):</p>
+  <table>
+    <thead>
+      <tr><th>Document / Term</th><th class="num">Raw TF</th><th class="num">Weighted TF</th><th class="num">TF-IDF</th><th class="num">Normalized TF-IDF</th><th class="num">Query Weight</th><th class="num">Product</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>d1 / customer</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.1549</td><td class="num">0.3627</td><td class="num">0.3627</td><td class="num">0.1316</td></tr>
+      <tr><td>d1 / service</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.9319</td><td class="num">0.9319</td><td class="num">0.8684</td></tr>
+      <tr class="sum-row"><td colspan="6">d1 similarity (Rank 1)</td><td class="num">1.0000</td></tr>
+      <tr><td>d2 / customer</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.2015</td><td class="num">0.2790</td><td class="num">0.3627</td><td class="num">0.1012</td></tr>
+      <tr><td>d2 / service</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.5510</td><td class="num">0.9319</td><td class="num">0.5135</td></tr>
+      <tr class="sum-row"><td colspan="6">d2 similarity (Rank 2)</td><td class="num">0.6147</td></tr>
+      <tr><td>d10 / customer</td><td class="num">2</td><td class="num">1.3010</td><td class="num">0.2015</td><td class="num">0.1305</td><td class="num">0.3627</td><td class="num">0.0473</td></tr>
+      <tr><td>d10 / service</td><td class="num">1</td><td class="num">1.0000</td><td class="num">0.3979</td><td class="num">0.2577</td><td class="num">0.9319</td><td class="num">0.2401</td></tr>
+      <tr class="sum-row"><td colspan="6">d10 similarity (Rank 3)</td><td class="num">0.2875</td></tr>
+    </tbody>
+  </table>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20B/fig_11a_and_not_results.png" alt="Figure 11a Boolean AND NOT results">
+    <div class="figure-caption">Figure 11a. Query 4 results (<code>customer service AND NOT sales growth</code>) – <code>d5</code> excluded; <code>d1, d2, d10</code> returned.</div>
+  </div>
+
+  <div class="figure-block tall">
+    <img src="../screenshots/Part%20B/fig_11b_and_not_ranking_details.png" alt="Figure 11b Boolean AND NOT ranking details">
+    <div class="figure-caption">Figure 11b. Ranking Details for Query 4 – only Phrase 1 terms scored (|Q| = 0.4270); final ranking <code>d1 &gt; d2 &gt; d10</code>.</div>
+  </div>
+
+  <!-- ==================== PART 3: PART C CONCEPTUAL QUESTIONS ==================== -->
+  <div class="page-break"></div>
+  <h1 class="part-title">Part 3 – Answers to the Required Part C Questions</h1>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 1 – How does positional information support phrase queries?</h2>
+    <p><strong>What positional information means.</strong> It records the exact 1-based integer index of every word inside a document (first word = 1, second word = 2, etc.).</p>
+    <p><strong>Why a non-positional index fails.</strong> A standard inverted index only tracks which documents contain a term, losing word order and adjacency. It cannot distinguish between <em>"customer service"</em> and a document where <em>"service"</em> and <em>"customer"</em> appear in unrelated positions.</p>
+    <p><strong>How our function verifies phrases.</strong> In <code>src/retrieval/phrase_query.py</code>, <code>search_phrase</code>:</p>
+    <ol>
+      <li>Intersects candidate documents containing all terms of the phrase.</li>
+      <li>Iterates over each starting position <code>start_pos</code> of the first word.</li>
+      <li>Checks whether every subsequent word <code>i</code> appears at <code>start_pos + i</code>.</li>
+    </ol>
+    <p><strong>Example from our dataset.</strong> In <code>d5</code> (<em>"customer service drives sales growth customer service improves sales"</em>), <code>customer</code> is at <code>[1, 6]</code> and <code>service</code> is at <code>[2, 7]</code>. Both <code>1 + 1 = 2</code> and <code>6 + 1 = 7</code> match, returning starting positions <code>[1, 6]</code> (Figure 8a). Meanwhile, in <code>d7</code> (<em>"product development improves sales growth through customer feedback"</em>), <code>customer</code> is at <code>[7]</code> without <code>service</code> at <code>[8]</code>, so <code>d7</code> is rejected.</p>
+  </div>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 2 – What is the relationship between DF and IDF?</h2>
+    <p><strong>Inverse relationship.</strong> <code>DF(t)</code> counts how many documents contain term <code>t</code>, while <code>IDF(t) = log10(N / DF(t))</code> measures how rare and discriminative <code>t</code> is across <code>N = 10</code> documents. As <code>DF</code> increases, <code>N / DF</code> decreases, so <code>IDF</code> decreases. A term appearing in all 10 documents has <code>IDF = log10(10 / 10) = 0.0000</code> and contributes no discriminative power.</p>
+    <table>
+      <thead>
+        <tr><th>Term</th><th class="num">DF</th><th class="num">N / DF</th><th class="num">IDF = log10(N/DF)</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>revenue</code></td><td class="num">1</td><td class="num">10 / 1 = 10.00</td><td class="num"><strong>1.0000</strong></td><td>Very rare (unique to d3)</td></tr>
+        <tr><td><code>and</code></td><td class="num">2</td><td class="num">10 / 2 = 5.00</td><td class="num"><strong>0.6990</strong></td><td>Rare (in d4 and d8)</td></tr>
+        <tr><td><code>business</code></td><td class="num">3</td><td class="num">10 / 3 = 3.33</td><td class="num"><strong>0.5229</strong></td><td>Moderately rare</td></tr>
+        <tr><td><code>service</code></td><td class="num">4</td><td class="num">10 / 4 = 2.50</td><td class="num"><strong>0.3979</strong></td><td>Moderate frequency</td></tr>
+        <tr><td><code>improves</code></td><td class="num">6</td><td class="num">10 / 6 = 1.67</td><td class="num"><strong>0.2218</strong></td><td>Common</td></tr>
+        <tr><td><code>customer</code></td><td class="num">7</td><td class="num">10 / 7 = 1.43</td><td class="num"><strong>0.1549</strong></td><td>Very common (7 of 10 docs)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 3 – Why do repeated terms affect TF, and how does Weighted TF reduce the effect?</h2>
+    <p>Each occurrence of a term adds 1 to its raw <code>TF</code>. However, repeating a word 10 times does not make a document 10× more relevant (diminishing marginal utility). Logarithmic damping (<code>WTF = 1 + log10(TF)</code>) prevents term repetition from dominating ranking:</p>
+    <table>
+      <thead>
+        <tr><th class="num">Raw TF</th><th class="num">Weighted TF</th><th>Dataset Example</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">1</td><td class="num">1.0000</td><td><code>customer</code> in d1, d4, d7, d9</td></tr>
+        <tr><td class="num">2</td><td class="num">1.3010</td><td><code>customer</code> in d2, d5, d10; <code>sales</code> in d5, d8</td></tr>
+        <tr><td class="num">10 (hypothetical)</td><td class="num">2.0000</td><td>10× raw count yields only 2× weight</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 4 – What is the purpose of TF-IDF?</h2>
+    <p><code>TF</code> captures local term emphasis inside one document, whereas <code>IDF</code> captures global specificity across the entire corpus. Multiplying them (<code>TF-IDF = Weighted TF × IDF</code>) assigns high scores strictly to words that are both prominent inside the document and selective across the collection. For example, in <code>d5</code> (Figure 10b):</p>
+    <table>
+      <thead>
+        <tr><th>Term in d5</th><th class="num">Weighted TF</th><th class="num">IDF</th><th class="num">TF-IDF</th><th>Interpretation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>customer</code></td><td class="num">1.3010</td><td class="num">0.1549</td><td class="num">0.2015</td><td>Repeated (TF=2), yet common (DF=7) → low weight</td></tr>
+        <tr><td><code>service</code></td><td class="num">1.3010</td><td class="num">0.3979</td><td class="num">0.5177</td><td>Repeated (TF=2) and moderately selective (DF=4) → higher weight</td></tr>
+        <tr><td><code>sales</code></td><td class="num">1.3010</td><td class="num">0.3979</td><td class="num">0.5177</td><td>Repeated (TF=2) and moderately selective (DF=4) → higher weight</td></tr>
+        <tr><td><code>drives</code></td><td class="num">1.0000</td><td class="num">1.0000</td><td class="num">1.0000</td><td>Unique to d5 (DF=1) → highest TF-IDF weight</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 5 – What is the purpose of vector normalization?</h2>
+    <p>Longer documents contain more words and produce larger unnormalized vector magnitudes (e.g., <code>|d1| = 0.4270</code> vs. <code>|d10| = 1.5444</code> and <code>|d8| = 1.9984</code>). Dividing every TF-IDF entry by the document's L2 length turns every document vector into a unit vector of length <strong>1.0000</strong>. Consequently, <code>customer</code> in short document <code>d1</code> keeps normalized weight <strong>0.3627</strong> (50% of its tokens), whereas <code>customer</code> in long document <code>d10</code> drops to <strong>0.1305</strong>, eliminating document-length bias.</p>
+  </div>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 6 – How are similarity scores used to rank documents?</h2>
+    <p>When both the query and documents are normalized to L2 length <code>1.0000</code>, cosine similarity reduces to the dot product: <code>Similarity(Q, D) = sum(Q_norm(t) × D_norm(t, D))</code>. Scores fall in <code>[0.0, 1.0]</code>, where <code>1.0000</code> indicates identical proportional term distribution. After filtering matched documents, <code>rank_documents()</code> sorts them in descending order (breaking ties naturally by document ID). For Query 4:</p>
+    <table>
+      <thead>
+        <tr><th>Document</th><th>Dot Product Calculation</th><th class="num">Similarity</th><th class="num">Rank</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>d1</strong></td><td>0.1316 + 0.8684</td><td class="num"><strong>1.0000</strong></td><td class="num">1</td></tr>
+        <tr><td><strong>d2</strong></td><td>0.1012 + 0.5135</td><td class="num"><strong>0.6147</strong></td><td class="num">2</td></tr>
+        <tr><td><strong>d10</strong></td><td>0.0473 + 0.2401</td><td class="num"><strong>0.2875</strong></td><td class="num">3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="qa-block">
+    <h2 class="section-title">Question 7 – What is the difference between AND and AND NOT using our dataset?</h2>
+    <p><code>AND</code> returns documents satisfying both phrases (<code>P1 ∩ P2</code>), while <code>AND NOT</code> returns documents satisfying the first phrase and excluding the second (<code>P1 \ P2</code>):</p>
+    <table>
+      <thead>
+        <tr><th>Query / Condition</th><th>Set Rule</th><th>Matching Documents</th><th>Terms Scored in Query Vector</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>"customer service"</code> (P1)</td><td>Phrase match</td><td>d1, d2, d5, d10</td><td><code>customer, service</code></td></tr>
+        <tr><td><code>"sales growth"</code> (P2)</td><td>Phrase match</td><td>d3, d5, d7, d8</td><td><code>sales, growth</code></td></tr>
+        <tr><td><code>customer service AND sales growth</code></td><td>In both P1 and P2</td><td><strong>d5</strong> (0.6376)</td><td>All 4: <code>customer, service, sales, growth</code></td></tr>
+        <tr><td><code>customer service AND NOT sales growth</code></td><td>In P1, not in P2</td><td><strong>d1, d2, d10</strong> (d5 excluded)</td><td>P1 only: <code>customer, service</code></td></tr>
+      </tbody>
+    </table>
+    <p>Document <code>d5</code> contains both phrases, so it is the sole result for <code>AND</code> and is removed by <code>AND NOT</code>. Documents <code>d3, d7, d8</code> lack <code>"customer service"</code> and fail both queries.</p>
+  </div>
+
+  <!-- ==================== PART 4: EXECUTION, BONUS & TESTING ==================== -->
+  <div class="page-break"></div>
+  <h1 class="part-title">Part 4 – Execution Instructions, Bonus Evidence &amp; Verification</h1>
+
+  <h2 class="section-title">Execution Instructions (CMD &amp; GUI)</h2>
+  <pre class="code-block"># 1. Run End-to-End Pipeline &amp; Export Part A / Part B Files (or double-click run_pipeline.bat)
+python src/main.py
+
+# 2. Launch Interactive CMD Query Console (Term, Phrase, Boolean AND / AND NOT)
+python src/main.py --interactive
+
+# 3. Run with Distributed Apache PySpark Positional Indexing
+python src/main.py --spark
+
+# 4. Demonstrate Dataset Flexibility on Secondary Healthcare Corpus (Bonus)
+python src/main.py --data data_healthcare
+
+# 5. Execute Full Automated Test Suite (or double-click run_tests.bat)
+pytest tests/ -v
+
+# 6. Launch Interactive English Web GUI (or double-click run_ui.bat)
+start dashboard.html</pre>
+
+  <h2 class="section-title">CMD Execution &amp; Interactive Query Console Screenshots</h2>
+  <div class="figure-block">
+    <img src="../screenshots/Part%20C/Screenshot%202026-12-01%20192136.png" alt="Figure 12 CMD Pipeline Execution">
+    <div class="figure-caption">Figure 12. Command-line execution of <code>python src/main.py</code> exporting <code>results/part_a_tables.txt</code> and <code>results/part_b_results.txt</code>.</div>
+  </div>
+
+  <div class="figure-block tall">
+    <img src="../screenshots/Part%20C/Screenshot%202026-12-01%20192330.png" alt="Figure 13 CMD Interactive Query Console">
+    <div class="figure-caption">Figure 13. Interactive CMD query console demonstrating live Term Search, Phrase Search, Boolean AND, and Boolean AND NOT.</div>
+  </div>
+
+  <div class="page-break"></div>
+  <h2 class="section-title">Bonus Features Verification (+2.0 Marks): GUI &amp; Dataset Flexibility</h2>
+  <p>
+    To verify zero hardcoding and full domain independence, the application was tested against a secondary 5-document <strong>Healthcare Corpus</strong> (<code>data_healthcare/patient_1.txt</code> to <code>patient_5.txt</code>, <code>39 tokens</code>, <code>23 unique terms</code>). Both the Web GUI and CMD dynamically recalculated IDF with <code>N = 5</code>, built a new positional index, and ranked matches without any code changes.
+  </p>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20C/fig_12_bonus_healthcare.png" alt="Figure 14a Bonus GUI Healthcare Demo">
+    <div class="figure-caption">Figure 14a. Bonus GUI &amp; Dataset Flexibility – live switching to Healthcare Corpus (5 documents with custom filenames) and importing arbitrary .txt files or folders.</div>
+  </div>
+
+  <div class="figure-block">
+    <img src="../screenshots/Part%20C/Screenshot%202026-12-01%20192400.png" alt="Figure 14b Bonus CMD Healthcare Demo">
+    <div class="figure-caption">Figure 14b. Bonus CMD Dataset Flexibility – running <code>python src/main.py --data data_healthcare</code> dynamically on <code>patient_1..patient_5</code>.</div>
+  </div>
+
+  <h2 class="section-title">Automated Quality Assurance &amp; Pytest Verification</h2>
+  <p>
+    Every module is guarded by strict data contracts (<code>src/contracts.py</code>) and an automated <strong>66-test verification suite</strong> validating document loading, tokenization, positional indexing, TF/WTF/DF/IDF formulas, L2 unit normalization, phrase adjacency, Boolean logic, cosine similarity, and benchmark ground truth.
+  </p>
+
+  <div class="figure-block tall">
+    <img src="../screenshots/Part%20C/Screenshot%202026-12-01%20192458.png" alt="Figure 15 Pytest Verification">
+    <div class="figure-caption">Figure 15. Automated <code>pytest</code> suite passing 65 tests cleanly (with 1 optional PySpark skip when Java/PySpark runtime is not installed).</div>
+  </div>
+
+</div>
+</body>
+</html>

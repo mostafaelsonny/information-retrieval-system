@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدليل الشامل للمناقشة — مشروع Information Storage & Retrieval</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #dc2626;
+      --rose-soft: #fef2f2;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+
+    body {
+      font-family: 'Cairo', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15.5px;
+    }
+
+    /* Layout with Sticky Sidebar */
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 24px;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .search-filter {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+      background: var(--bg);
+      outline: none;
+    }
+    .search-filter:focus { border-color: var(--primary); background: #fff; }
+
+    .nav-group-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 12px 6px 4px;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 7px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-right: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .nav-link:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-right-color: var(--primary);
+    }
+
+    /* Main Content */
+    .main { min-width: 0; }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hero h1 { font-size: 26px; font-weight: 900; color: #1e3a8a; margin-bottom: 6px; }
+    .hero p { color: var(--muted); font-size: 15px; }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .pill-blue { background: var(--primary-soft); color: #1d4ed8; border-color: #bfdbfe; }
+    .pill-green { background: var(--emerald-soft); color: #047857; border-color: #a7f3d0; }
+    .pill-amber { background: var(--amber-soft); color: #b45309; border-color: #fde68a; }
+    .pill-purple { background: var(--purple-soft); color: #6d28d9; border-color: #ddd6fe; }
+
+    /* Section Cards */
+    section.topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .sec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+    }
+    .sec-header h2 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 20px 0 8px;
+      padding-right: 10px;
+      border-right: 4px solid var(--primary);
+    }
+
+    p { margin-bottom: 10px; }
+    ul, ol { margin: 8px 22px 14px 0; }
+    li { margin-bottom: 5px; }
+
+    /* Callout Boxes */
+    .callout {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+    }
+    .callout-title { font-weight: 800; font-size: 14.5px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .callout-blue { background: var(--primary-soft); border-color: #bfdbfe; border-right: 5px solid var(--primary); }
+    .callout-blue .callout-title { color: #1e40af; }
+    .callout-green { background: var(--emerald-soft); border-color: #a7f3d0; border-right: 5px solid var(--emerald); }
+    .callout-green .callout-title { color: #065f46; }
+    .callout-amber { background: var(--amber-soft); border-color: #fde68a; border-right: 5px solid var(--amber); }
+    .callout-amber .callout-title { color: #92400e; }
+    .callout-rose { background: var(--rose-soft); border-color: #fecaca; border-right: 5px solid var(--rose); }
+    .callout-rose .callout-title { color: #991b1b; }
+    .callout-purple { background: var(--purple-soft); border-color: #ddd6fe; border-right: 5px solid var(--purple); }
+    .callout-purple .callout-title { color: #5b21b6; }
+
+    /* Code & Formulas */
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: embed;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .formula {
+      direction: ltr;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 10px 16px;
+      margin: 12px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    /* Comparison Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+    th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 800;
+      padding: 11px 14px;
+      text-align: right;
+      border-bottom: 2px solid #bfdbfe;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fafcff; }
+
+    /* Visual Diagrams (Light Mode) */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin: 14px 0;
+    }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .arch-node {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .arch-node.driver { border-color: #2563eb; background: #eff6ff; }
+    .arch-node.manager { border-color: #7c3aed; background: #f5f3ff; }
+    .arch-node.worker { border-color: #059669; background: #ecfdf5; }
+    .arch-node h4 { font-size: 14.5px; font-weight: 800; margin-bottom: 6px; }
+    .arch-node p { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* Flow steps */
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      direction: ltr;
+    }
+    .flow-step {
+      background: #fff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e3a8a;
+      text-align: center;
+    }
+    .flow-step.action { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+    .flow-arrow { font-weight: 900; color: #2563eb; font-size: 18px; }
+
+    /* Skip Pointer Visual */
+    .skip-visual {
+      direction: ltr;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .skip-row { display: flex; align-items: center; gap: 6px; margin: 10px 0; }
+    .skip-label { min-width: 90px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: #1e3a8a; font-size: 13px; }
+    .node-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 40px;
+      padding: 5px 8px;
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      background: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .node-box.has-skip { border-color: #7c3aed; background: #f5f3ff; color: #5b21b6; }
+    .skip-tag { font-size: 10px; color: #7c3aed; font-weight: 700; }
+
+    /* Q&A Accordion cards */
+    .qa-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .qa-q {
+      background: #f8fafc;
+      padding: 13px 16px;
+      font-weight: 800;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .qa-q:hover { background: var(--primary-soft); color: var(--primary); }
+    .qa-a { padding: 14px 18px; border-top: 1px solid var(--border); display: block; }
+    .qa-item.collapsed .qa-a { display: none; }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sticky Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-title">📚 فهرس المذاكرة والمناقشة</div>
+    <input type="text" id="topicSearch" class="search-filter" placeholder="ابحث عن مفهوم (مثلاً: Skip, Spark, IDF)..." oninput="filterSections(this.value)">
+
+    <div class="nav-group-label">1. Apache PySpark (الأكثر سؤالاً!)</div>
+    <a class="nav-link" href="#spark-why">⚡ لماذا Spark وليس Python أو Hadoop؟</a>
+    <a class="nav-link" href="#spark-arch">🏗️ مكونات ومعمارية Spark كاملة</a>
+    <a class="nav-link" href="#spark-workflow">🔄 الـ Workflow وخطوات التنفيذ (DAG)</a>
+    <a class="nav-link" href="#spark-code">💻 ربط الشرح بكود المشروع لدينا</a>
+
+    <div class="nav-group-label">2. الفهارس وهياكل البيانات</div>
+    <a class="nav-link" href="#index-compare">📇 Inverted vs Positional vs Incidence</a>
+    <a class="nav-link" href="#skip-pointers">⏩ Skip Pointers وكيف تعمل؟</a>
+    <a class="nav-link" href="#preprocessing">✂️ المعالجة الأولية (Stop Words & Stemming)</a>
+
+    <div class="nav-group-label">3. الأوزان والفضاء المتجهي</div>
+    <a class="nav-link" href="#tf-wtf-idf">📊 TF vs WTF vs DF vs IDF vs TF-IDF</a>
+    <a class="nav-link" href="#norm-cosine">📐 L2 Normalization و Cosine Similarity</a>
+
+    <div class="nav-group-label">4. أنواع الاستعلامات والمقارنات</div>
+    <a class="nav-link" href="#query-types">🔍 Term vs Phrase vs Boolean Queries</a>
+    <a class="nav-link" href="#boolean-and-not">⚖️ الفرق بين AND و AND NOT (والحساب!)</a>
+    <a class="nav-link" href="#models-compare">🧠 Boolean Model vs VSM (والهجين لدينا)</a>
+
+    <div class="nav-group-label">5. أسئلة إضافية ومفاجآت</div>
+    <a class="nav-link" href="#eval-tolerant">🎯 التقييم (Precision/Recall) و Tolerant</a>
+    <a class="nav-link" href="#rapid-fire">🔥 الأسئلة الخادعة وإجاباتها في 10 ثوانٍ</a>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- Hero -->
+    <div class="hero">
+      <h1>🎓 بنك الأسئلة والمقارنات الشامل لمناقشة مشروع الـ IR</h1>
+      <p>
+        دليل منظم ومكثف على نمط أسئلة الدكتور الفعلية — يركز على <strong>معمارية Apache Spark والـ Workflow الخاص بها</strong>،
+        <strong>المقارنات الجوهرية</strong> بين هياكل الفهرسة والوزن وأنواع الاستعلامات، و<strong>Skip Pointers</strong>،
+        مع ربط كل إجابة بمشروعنا (Business Corpus — 10 Documents, 25 Terms).
+      </p>
+      <div class="hero-badges">
+        <span class="pill pill-blue">⚡ Spark Architecture & DAG</span>
+        <span class="pill pill-purple">⏩ Skip Pointers</span>
+        <span class="pill pill-green">📊 TF / DF / IDF / TF-IDF</span>
+        <span class="pill pill-amber">🔍 Boolean vs Phrase vs VSM</span>
+      </div>
+    </div>
+
+    <!-- ==================== SECTION 1: WHY SPARK ==================== -->
+    <section class="topic-card" id="spark-why">
+      <div class="sec-header">
+        <h2>1. لماذا استخدمنا Apache PySpark في المشروع؟</h2>
+        <span class="pill pill-blue">المحور الأول — Spark</span>
+      </div>
+
+      <p>
+        هذا أول سؤال يسأله الدكتور عندما ينظر لكود المشروع: <em>"أنت عندك 10 ملفات صغيرين، ليه استخدمت PySpark؟ وإيه ميزته عن Python العادي وعن Hadoop MapReduce؟"</em>
+      </p>
+
+      <div class="callout callout-blue">
+        <div class="callout-title">💡 الإجابة النموذجية المختصرة للدكتور:</div>
+        <p>
+          نحن نختبر التطبيق على عينة تعليمية من 10 مستندات، لكن محركات البحث الحقيقية تعالج ملايين ومليارات المستندات (Big Data).
+          كود الـ Python العادي يعمل على نواة معالجة واحدة وذاكرة جهاز واحد (Single-threaded / Single-machine)، فينهار عند البيانات الضخمة.
+          أما <strong>PySpark</strong> فيبني الفهرس بشكل <strong>موزع ومتوازٍ (Distributed & Parallel Processing)</strong> داخل الذاكرة (In-Memory)، مما يضمن قابلية التوسع (Scalability) والسرعة الفائقة والتحمل للأخطاء (Fault Tolerance).
+        </p>
+      </div>
+
+      <h3>مقارنة شاملة: Python العادي vs Hadoop MapReduce vs Apache Spark</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>Native Python</th>
+              <th>Hadoop MapReduce</th>
+              <th>Apache Spark (PySpark)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>أسلوب المعالجة</strong></td>
+              <td>تسلسلي على جهاز واحد (Single Node)</td>
+              <td>موزع مع الكتابة على القرص الصلب بين كل خطوة</td>
+              <td>موزع داخل الذاكرة العشوائية (<strong>In-Memory</strong>) عبر DAG</td>
+            </tr>
+            <tr>
+              <td><strong>السرعة</strong></td>
+              <td>سريع فقط في البيانات الصغيرة جداً</td>
+              <td>بطيء نسبياً بسبب كثرة الـ Disk I/O</td>
+              <td><strong>أسرع حتى 100 مرة</strong> في الذاكرة مقارنة بـ MapReduce</td>
+            </tr>
+            <tr>
+              <td><strong>محرك التنفيذ</strong></td>
+              <td>حلقات تكرارية (Loops & Dicts)</td>
+              <td>مرحلتين ثابتتين فقط (Map ثم Reduce)</td>
+              <td>محرك <strong>DAG</strong> مرن يدعم عمليات متعددة ومتتالية</td>
+            </tr>
+            <tr>
+              <td><strong>تحمل الأعطال (Fault Tolerance)</strong></td>
+              <td>لا يوجد؛ إذا توقف تضيع النتائج</td>
+              <td>عبر تكرار الملفات على HDFS</td>
+              <td>عبر <strong>RDD Lineage</strong> (إعادة بناء الجزء المفقود تلقائياً)</td>
+            </tr>
+            <tr>
+              <td><strong>قابلية التوسع (Scalability)</strong></td>
+              <td>محدودة بذاكرة جهاز واحد (OOM عند الضخامة)</td>
+              <td>ممتازة (Scale-out على مئات الأجهزة)</td>
+              <td><strong>ممتازة</strong> (Scale-out من جهاز محلي إلى Cluster ضخم)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: SPARK ARCHITECTURE ==================== -->
+    <section class="topic-card" id="spark-arch">
+      <div class="sec-header">
+        <h2>2. معمارية Apache Spark وأجزاؤها بالكامل (Spark Architecture)</h2>
+        <span class="pill pill-blue">سؤال أساسي جداً</span>
+      </div>
+
+      <p>
+        يعمل Spark بمعمارية <strong>Master / Worker (Driver / Executors)</strong>. تتكون البنية المعمارية من 4 مكونات رئيسية يتواصلون معاً أثناء التشغيل:
+      </p>
+
+      <div class="diagram-box">
+        <div class="arch-grid">
+          <div class="arch-node driver">
+            <h4>1️⃣ Driver Program</h4>
+            <p><strong>العقل المدبر:</strong> يحتوي على دالة <code>main()</code> وينشئ <code>SparkSession / SparkContext</code>. يحوّل الكود إلى <strong>DAG</strong> ويقسمه لمراحل ومهام.</p>
+          </div>
+          <div class="arch-node manager">
+            <h4>2️⃣ Cluster Manager</h4>
+            <p><strong>مدير الموارد:</strong> يوزع الذاكرة والأنوية بين التطبيقات (مثل Standalone، YARN، Kubernetes، أو <code>local[2]</code> في مشروعنا).</p>
+          </div>
+          <div class="arch-node worker">
+            <h4>3️⃣ Worker Nodes &amp; Executors</h4>
+            <p><strong>العمال الفعليون:</strong> كل Worker يشغّل <strong>Executors</strong> (عمليات JVM) لتخزين الـ Partitions وتنفيذ المهام بالتوازي وإعادة النتائج.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>جدول تفصيلي لكل مصطلح ومكون داخل Spark (للتسميع السريع أمام الدكتور):</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">المكون / المصطلح</th>
+              <th style="width:45%;">الدور والوظيفة</th>
+              <th style="width:33%;">في مشروعنا (positional_index.py)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>SparkSession / SparkContext</strong></td>
+              <td>نقطة الدخول الموحدة التي تفتح الاتصال بين كود البايثون ومجموعة العمل (Cluster).</td>
+              <td><code>SparkSession.builder.master("local[2]").appName("IR-PositionalIndex").getOrCreate()</code></td>
+            </tr>
+            <tr>
+              <td><strong>RDD (Resilient Distributed Dataset)</strong></td>
+              <td>مجموعة بيانات موزعة، ثابتة (Immutable)، مقسمة إلى Partitions وتُعالج بالتوازي، ومحصنة ضد الأعطال عبر Lineage.</td>
+              <td>يحتوي على قائمة الـ Tuples الموزعة: <code>(term, doc_id, position)</code></td>
+            </tr>
+            <tr>
+              <td><strong>Partition</strong></td>
+              <td>أصغر وحدة تقسيم للبيانات تُرسل إلى نواة معالجة (Core) واحدة لتنفيذ نفس المهمة بالتوازي.</td>
+              <td><code>local[2]</code> تعني تشغيل خيطي معالجة متوازيين على الجهاز المحلي</td>
+            </tr>
+            <tr>
+              <td><strong>DAG (Directed Acyclic Graph)</strong></td>
+              <td>رسم بياني موجّه بلا حلقات يسجل كل الـ Transformations كخطة تنفيذ محسنة قبل تشغيلها فعلياً.</td>
+              <td>خطة تربط <code>map</code> → <code>reduceByKey</code> → <code>mapValues</code> → <code>groupByKey</code></td>
+            </tr>
+            <tr>
+              <td><strong>DAG Scheduler</strong></td>
+              <td>يحول الـ DAG إلى <strong>Stages</strong> ويقطع المرحلة عند كل عملية Shuffle (Wide Dependency).</td>
+              <td>يقسم الخطة عند حدود <code>reduceByKey</code> و <code>groupByKey</code></td>
+            </tr>
+            <tr>
+              <td><strong>Task Scheduler &amp; Tasks</strong></td>
+              <td>يرسل الـ <strong>Tasks</strong> (أصغر وحدة تنفيذ؛ Task واحدة لكل Partition في المرحلة) إلى الـ Executors.</td>
+              <td>ينفذ تجميع المواقع لكل جزء من الكلمات بالتوازي</td>
+            </tr>
+            <tr>
+              <td><strong>Py4J Bridge</strong></td>
+              <td>الجسر التقني الذي يترجم أوامر PySpark المكتوبة ببايثون لتعمل على محرك Spark المبني بـ Scala/JVM.</td>
+              <td>يعمل تلقائياً خلف الكواليس بين Python Driver و JVM</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: SPARK WORKFLOW ==================== -->
+    <section class="topic-card" id="spark-workflow">
+      <div class="sec-header">
+        <h2>3. دورة العمل الكاملة لـ Spark (Spark Workflow, Lazy Evaluation &amp; Shuffle)</h2>
+        <span class="pill pill-blue">نقطة أسئلة مفضلة للدكتور</span>
+      </div>
+
+      <h3>أ. كيف يعمل Spark من لحظة تشغيل الكود حتى النتيجة (Workflow خطوة بخطوة)؟</h3>
+      <ol>
+        <li><strong>Submit &amp; Context Creation:</strong> يبدأ البرنامج فينشئ الـ Driver كائن <code>SparkSession</code> ويطلب الموارد من الـ <strong>Cluster Manager</strong> (في حالتنا <code>local[2]</code>).</li>
+        <li><strong>RDD Creation:</strong> يتم تقسيم البيانات إلى Partitions عبر <code>parallelize(records)</code>.</li>
+        <li><strong>Lazy Transformations (تقييم كسول):</strong> عند استدعاء <code>map</code> أو <code>reduceByKey</code> لا ينفذ Spark شيئاً فوراً! بل يبني الـ <strong>DAG</strong> (خطة العمل المثلى) لتقليل نقل البيانات.</li>
+        <li><strong>Action Triggers Execution:</strong> بمجرد الوصول إلى <strong>Action</strong> مثل <code>collect()</code>، يستيقظ الـ <strong>DAG Scheduler</strong> ويقسم الـ DAG إلى <strong>Stages</strong> (عند كل عملية Shuffle).</li>
+        <li><strong>Task Execution:</strong> يرسل الـ <strong>Task Scheduler</strong> المهام للـ <strong>Executors</strong>؛ تنفذ كل نواة معالجة مهمتها على الـ Partition الخاص بها داخل الذاكرة.</li>
+        <li><strong>Result Return:</strong> تعود النتيجة النهائية المجمعة إلى الـ Driver ليحفظها كقاموس Python <code>positional_index</code>.</li>
+      </ol>
+
+      <div class="diagram-box">
+        <div style="font-weight:800; margin-bottom:10px; color:#1e3a8a; text-align:center;">تدفق التنفيذ داخل كود PySpark في مشروعنا (DAG Stages):</div>
+        <div class="flow-steps">
+          <div class="flow-step">parallelize(records)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">map (Narrow)<br><small>((term,doc), [pos])</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step" style="border-color:#d97706; background:#fffbeb; color:#92400e;">reduceByKey (Shuffle)<br><small>دمج محلي + تقليص الشبكة</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">mapValues(sorted)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step" style="border-color:#d97706; background:#fffbeb; color:#92400e;">groupByKey (Shuffle)<br><small>تجميع المستندات للكلمة</small></div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step action">collect() [Action]<br><small>إرجاع النتيجة للـ Driver</small></div>
+        </div>
+      </div>
+
+      <h3>ب. مقارنات جوهرية في Spark يسأل عنها الدكتور:</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:24%;">المقارنة</th>
+              <th style="width:38%;">الطرف الأول</th>
+              <th style="width:38%;">الطرف الثاني</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Transformations vs Actions</strong></td>
+              <td><strong>Transformations (مثل <code>map</code>, <code>reduceByKey</code>):</strong> تنشئ RDD جديداً ولا تنفذ فوراً (<strong>Lazy</strong>) بل تبني الـ DAG.</td>
+              <td><strong>Actions (مثل <code>collect</code>, <code>count</code>):</strong> تُفعّل تنفيذ الـ DAG بالكامل وتُرجع قيمة غير RDD للـ Driver.</td>
+            </tr>
+            <tr>
+              <td><strong>Narrow vs Wide Dependencies</strong></td>
+              <td><strong>Narrow (مثل <code>map</code>, <code>filter</code>):</strong> كل Partition أصل يُقرأ من Partition ابن واحد فقط. <strong>لا يوجد Shuffle</strong> وسريعة جداً.</td>
+              <td><strong>Wide (مثل <code>reduceByKey</code>, <code>groupByKey</code>):</strong> الـ Partition الابن يحتاج بيانات من عدة Partitions. يحدث <strong>Shuffle عبر الشبكة</strong> وتبدأ Stage جديدة.</td>
+            </tr>
+            <tr>
+              <td><strong>reduceByKey vs groupByKey</strong><br><small>(سؤال احترافي جداً!)</small></td>
+              <td><strong><code>reduceByKey</code>:</strong> يدمج القيم محلياً داخل كل Partition أولاً (Map-side Combine) قبل النقل عبر الشبكة — <strong>أسرع وأخف على الذاكرة</strong>.</td>
+              <td><strong><code>groupByKey</code>:</strong> ينقل جميع القيم الخام عبر الشبكة أولاً ثم يجمعها — قد يسبب ازدحام شبكة أو نفاد ذاكرة.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: SPARK CODE IN OUR PROJECT ==================== -->
+    <section class="topic-card" id="spark-code">
+      <div class="sec-header">
+        <h2>4. لمحة على كود PySpark في مشروعنا (لو فتح الدكتور الملف)</h2>
+        <span class="pill pill-blue">src/indexing/positional_index.py</span>
+      </div>
+      <p>
+        الدكتور أخذ لمحة سريعة على كود Spark في المناقشات. إذا فتح لك ملف <code>src/indexing/positional_index.py</code> وسألك <em>"اشرحلي الدالة دي بتعمل إيه سطر بسطر؟"</em>، هذا هو الملخص الدقيق:
+      </p>
+      <pre>
+# 1. فتح الجلسة وتحديد نواتي معالجة محلياً
+spark = (
+    SparkSession.builder
+    .master("local[2]")
+    .appName("IR-PositionalIndex")
+    .config("spark.driver.bindAddress", "127.0.0.1")
+    .config("spark.driver.memory", "1g")
+    .getOrCreate()
+)
+
+# 2. تسطيح التوكنز إلى سجلات مسطحة: (الكلمة، رقم المستند، الموضع)
+records = [(term, doc_id, position) for doc_id, tokens in tokenized_docs.items() for term, position in tokens]
+
+# 3. توزيع السجلات في الذاكرة كـ RDD
+rdd = spark.sparkContext.parallelize(records)
+
+# 4. خط المعالجة (DAG):
+grouped = (
+    rdd
+    .map(lambda record: ((record[0], record[1]), [record[2]]))   # المفتاح = (term, doc_id)، القيمة = [position]
+    .reduceByKey(lambda left, right: left + right)               # دمج كل مواضع نفس الكلمة في نفس المستند محلياً ثم عبر الشبكة
+    .mapValues(sorted)                                           # ترتيب قائمة المواضع تصاعدياً (مثلاً [1, 6])
+    .map(lambda item: (item[0][0], (item[0][1], item[1])))       # إعادة التشكيل: المفتاح = term، القيمة = (doc_id, positions)
+    .groupByKey()                                                # تجميع كل المستندات تحت نفس الكلمة
+    .collect()                                                   # Action: تشغيل الـ DAG وإرجاع القاموس النهائي للـ Driver
+)</pre>
+
+      <div class="callout callout-green">
+        <div class="callout-title">✅ لماذا استخدمنا <code>reduceByKey</code> ثم <code>groupByKey</code> وليس <code>groupByKey</code> مباشرة؟</div>
+        <p>
+          لأننا أولاً نجمع مواضع الكلمة المتكررة داخل نفس المستند عبر <code>reduceByKey</code> (فيتم الدمج محلياً وتقليل حجم البيانات المنقولة)،
+          وبعد أن تصبح لكل زوج <code>(term, doc_id)</code> قائمة واحدة مرتبة، نستخدم <code>groupByKey()</code> لجمع مستندات الكلمة دون أي تضخم في البيانات!
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: INDEXING COMPARISONS ==================== -->
+    <section class="topic-card" id="index-compare">
+      <div class="sec-header">
+        <h2>5. مقارنة هياكل الفهرسة: Incidence Matrix vs Inverted Index vs Positional Index</h2>
+        <span class="pill pill-purple">المحور الثاني — الفهارس</span>
+      </div>
+
+      <p>من أكثر أسئلة الدكتور تكراراً: <em>"إيه الفرق بين الـ Inverted Index العادي والـ Positional Index؟ وإيه هي المصفوفة الثنائية (Incidence Matrix) وليه تم إلغاؤها والاعتماد على Positional Index؟"</em></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>Term-Document Incidence Matrix</th>
+              <th>Standard Inverted Index</th>
+              <th>Positional Inverted Index (الإلزامي في مشروعنا)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>البنية التخزينية</strong></td>
+              <td>مصفوفة ثنائية ضخمة (<code>1</code> موجود / <code>0</code> غير موجود) لكل كلمة × كل مستند.</td>
+              <td>قاموس كلمات؛ كل كلمة تشير إلى قائمة المستندات فقط (Postings List).</td>
+              <td>قاموس كلمات؛ كل كلمة تشير إلى كل مستند ومعه <strong>قائمة مواضع الظهور الترتيبية (1-based)</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>مثال من مشروعنا لكلمة <code>customer</code></strong></td>
+              <td><code>1 1 0 1 1 0 1 0 1 1</code></td>
+              <td><code>[d1, d2, d4, d5, d7, d9, d10]</code></td>
+              <td><code>{d1:[1], d2:[1,4], d4:[4], d5:[1,6], d7:[7], d9:[6], d10:[1,4]}</code></td>
+            </tr>
+            <tr>
+              <td><strong>استهلاك الذاكرة</strong></td>
+              <td>ضخم جداً وتضيع الذاكرة في ملايين الأصفار (<strong>Sparse Matrix</strong>).</td>
+              <td>صغير جداً وموفر للذاكرة (يخزن الموجود فقط).</td>
+              <td>أكبر قليلاً من Inverted Index بسبب تخزين مصفوفات المواقع (أكبر بـ 2-4 أضعاف تقريباً).</td>
+            </tr>
+            <tr>
+              <td><strong>دعم Term Search</strong></td>
+              <td>نعم</td>
+              <td>نعم</td>
+              <td>نعم</td>
+            </tr>
+            <tr>
+              <td><strong>دعم Boolean (AND / NOT)</strong></td>
+              <td>نعم (عمليات Bitwise)</td>
+              <td>نعم (دمج القوائم)</td>
+              <td>نعم</td>
+            </tr>
+            <tr>
+              <td><strong>دعم Phrase Query (مثل <code>"customer service"</code>)</strong></td>
+              <td><strong>لا!</strong> (يعجز تماماً)</td>
+              <td><strong>لا!</strong> (يعرف أن الكلمتين في المستند لكن لا يعرف هل هما متجاورتان أم متباعدتان).</td>
+              <td><strong>نعم 100%!</strong> عبر شرط التجاور: <code>pos(w2) = pos(w1) + 1</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>دعم Proximity Search (/k)</strong></td>
+              <td>لا</td>
+              <td>لا</td>
+              <td><strong>نعم!</strong> بفحص المسافة <code>|pos1 - pos2| &le; k</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>حساب Raw TF</strong></td>
+              <td>لا (التكرار يضيع؛ كله 1)</td>
+              <td>إلا لو خزّنّا TF يدوياً</td>
+              <td><strong>تلقائي!</strong> <code>TF = len(positions)</code> مباشرة.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: SKIP POINTERS ==================== -->
+    <section class="topic-card" id="skip-pointers">
+      <div class="sec-header">
+        <h2>6. ما هو الـ Skip Pointer؟ وكيف يعمل؟</h2>
+        <span class="pill pill-purple">سؤال جوهري من المحاضرة 2</span>
+      </div>
+
+      <p>
+        رغم أن كود مشروعنا في Python يستخدم جداول Hash / Sets، فإن الدكتور يسأل في المناقشة عن <strong>Skip Pointers</strong> من محاضرات الـ Boolean Retrieval ليتأكد من فهمك النظري لتسريع دمج قوائم الفهرس الطويلة!
+      </p>
+
+      <h3>ما هو الـ Skip Pointer (مؤشر القفز)؟</h3>
+      <p>
+        هو <strong>اختصار / رابط إضافي (Shortcut Pointer)</strong> يوضع داخل قائمة المستندات المرتبطة (Postings List) لكل كلمة، يربط عقدة حالية بعقدة أخرى متقدمة عنها بعدة خطوات.
+        وظيفته الأساسية هي <strong>تسريع عملية التقاطع (<code>AND</code> Intersection)</strong> بين قائمتين طويلتين، بتخطي عشرات أو مئات العناصر دفعة واحدة بدلاً من المرور عليها عنصراً عنصرًا (Linear Scan).
+      </p>
+
+      <h3>كيف يعمل أثناء تنفيذ استعلام <code>AND</code>؟</h3>
+      <p>لنفترض أن لدينا مؤشرين <code>p1</code> على القائمة الأولى و<code>p2</code> على القائمة الثانية (مرتبتين تصاعدياً):</p>
+      <ol>
+        <li>إذا تساوى الرقم عند <code>p1</code> و <code>p2</code>: نسجل التطابق ونحرك المؤشرين خطوة للأمام.</li>
+        <li>إذا كان <code>docID(p1) &lt; docID(p2)</code>: نتحقق هل لدى <code>p1</code> <strong>Skip Pointer</strong>؟
+          <ul>
+            <li><strong>شرط القفز الذهبي:</strong> إذا كانت قيمة الهدف الذي يشير إليه الـ Skip Pointer أصغر من أو تساوي <code>docID(p2)</code> (أي: <code>docID(skip(p1)) &le; docID(p2)</code>)، <strong>نقفز مباشرة</strong> بـ <code>p1</code> إلى موضع الـ Skip ونتجاهل كل العقد التي في المنتصف!</li>
+            <li>أما إذا كان <code>docID(skip(p1)) &gt; docID(p2)</code>: <strong>لا نقفز</strong> (حتى لا نتجاوز المستند المطلوب بالخطأ)، بل نتحرك خطوة واحدة فقط.</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="skip-visual">
+        <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">مثال توضيحي: تقاطع قائمة A و قائمة B باستخدام Skip Pointers</div>
+        <div class="skip-row">
+          <span class="skip-label">Term A:</span>
+          <div class="node-box has-skip">2 <span class="skip-tag">skip→16</span></div> →
+          <div class="node-box">4</div> →
+          <div class="node-box">8</div> →
+          <div class="node-box has-skip">16 <span class="skip-tag">skip→32</span></div> →
+          <div class="node-box">24</div> →
+          <div class="node-box">32</div>
+        </div>
+        <div class="skip-row">
+          <span class="skip-label">Term B:</span>
+          <div class="node-box">16</div> →
+          <div class="node-box">32</div>
+        </div>
+        <p style="direction:rtl; font-size:13.5px; color:#334155; margin-top:10px;">
+          عندما يكون <code>p1 = 2</code> و <code>p2 = 16</code>: ينظر <code>p1</code> إلى الـ Skip (الذي يشير إلى <code>16</code>). بما أن <code>16 &le; 16</code>، <strong>يقفز مباشرة من 2 إلى 16</strong> متخطياً (4 و 8) في خطوة واحدة! ثم من 16 يقفز إلى 32!
+        </p>
+      </div>
+
+      <h3>قاعدة التوزيع المثلى والمفاضلة (Tradeoff):</h3>
+      <div class="formula-box">Optimal Number of Skip Pointers ≈ √L &nbsp; (Every √L elements for a posting list of length L)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>كثرة الـ Skip Pointers (مسافة صغيرة جداً)</th>
+              <th>قلة الـ Skip Pointers (مسافة كبيرة جداً)</th>
+              <th>المفاضلة (Tradeoff)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>فحص مقارنات skip كثيرة دون قفزات مفيدة + استهلاك مساحة تخزين أكبر.</td>
+              <td>فرص قفز أقل ومشي تقليدي أطول على القوائم.</td>
+              <td>أفضل توازن هو وضع مؤشر كل <code>√L</code> عنصر (وبشرط ألا تتغير القوائم كثيراً أثناء التحديث لأن التعديل يصبح أصعب).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7: PREPROCESSING ==================== -->
+    <section class="topic-card" id="preprocessing">
+      <div class="sec-header">
+        <h2>7. قواعد المعالجة الأولية: لماذا لا نحذف Stop Words ولا نطبق Stemming؟</h2>
+        <span class="pill pill-purple">تحضير النصوص</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المفهوم</th>
+              <th>التعريف والغرض العام</th>
+              <th>قرار مشروعنا (Business Corpus) ولماذا؟</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tokenization</strong></td>
+              <td>تقطيع النص إلى كلمات مفردة مع تحويلها لحروف صغيرة (Lowercase).</td>
+              <td><strong>Whitespace Tokenization:</strong> التقطيع بالمسافات البيضاء فقط مع الترقيم <strong>1-based</strong> (أول كلمة = 1).</td>
+            </tr>
+            <tr>
+              <td><strong>Stop-Word Removal</strong></td>
+              <td>حذف الكلمات الشائعة جداً مثل (<code>and</code>, <code>through</code>, <code>the</code>) لتقليل حجم الفهرس.</td>
+              <td><strong>ممنوع حذفها!</strong> لأن حذفها يُغيّر مواضع الكلمات ويكسر دقة <strong>Phrase Queries</strong> (مثلاً عبارة تحوي <code>and</code> أو <code>through</code> ستفقد التتابع الصحيح).</td>
+            </tr>
+            <tr>
+              <td><strong>Stemming vs Lemmatization</strong></td>
+              <td><strong>Stemming:</strong> قص أطراف الكلمة بقواعد سريعة قد ينتج جذراً غير حقيقي (<code>improves → improv</code>).<br><strong>Lemmatization:</strong> إرجاع الكلمة لأصلها اللغوي بالقاموس (<code>improves → improve</code>).</td>
+              <td><strong>ممنوع تطبيقهما!</strong> للحفاظ على التطابق الحرفي الدقيق مع الكلمات كما وردت في المستندات (لذلك <code>improve</code> و<code>improves</code> كلمتان منفصلتان تماماً).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 8: TF, WTF, DF, IDF, TF-IDF ==================== -->
+    <section class="topic-card" id="tf-wtf-idf">
+      <div class="sec-header">
+        <h2>8. الفرق بين TF و Weighted TF و DF و IDF و TF-IDF (ولماذا نحسب TF-IDF؟)</h2>
+        <span class="pill pill-green">المحور الثالث — الإحصاء والأوزان</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المقياس</th>
+              <th>المعادلة</th>
+              <th>ماذا يقيس؟ (ببساطة)</th>
+              <th>مثال رقمي من مشروعنا (<code>N = 10</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Raw TF</strong></td>
+              <td>عدد مرات ظهور الكلمة في المستند</td>
+              <td>التكرار الخام محلياً <strong>داخل مستند واحد</strong>.</td>
+              <td><code>customer</code> في <code>d5</code> تكررت مرتين ⇒ <code>TF = 2</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Weighted TF (WTF)</strong></td>
+              <td><code>1 + log10(TF)</code><br>(و <code>0</code> إذا كان <code>TF=0</code>)</td>
+              <td>تخميد التكرار لوغاريتمياً حتى لا يطغى مستند يكرر الكلمة بشكل مبالغ فيه (Keyword Stuffing).</td>
+              <td><code>TF = 2</code> ⇒ <code>1 + log10(2) = 1.3010</code> (+30% فقط وليس الضعف!).</td>
+            </tr>
+            <tr>
+              <td><strong>DF (Document Frequency)</strong></td>
+              <td>عدد المستندات التي تحتوي الكلمة</td>
+              <td>مدى انتشار وشيوع الكلمة <strong>عبر المجموعة كلها</strong> (الحد الأقصى <code>N</code>).</td>
+              <td><code>customer</code> في 7 مستندات (<code>DF = 7</code>)؛ <code>revenue</code> في مستند واحد (<code>DF = 1</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>IDF</strong></td>
+              <td><code>log10(N / DF)</code></td>
+              <td>وزن <strong>ندرة وتمييز الكلمة</strong> (علاقة عكسية مع DF). الكلمة الموجودة في كل المستندات وزنها <strong>0</strong>.</td>
+              <td><code>IDF(revenue) = log10(10/1) = 1.0000</code><br><code>IDF(customer) = log10(10/7) = 0.1549</code></td>
+            </tr>
+            <tr>
+              <td><strong>TF-IDF</strong></td>
+              <td><code>WTF × IDF</code></td>
+              <td>الوزن المركب: يدمج أهمية الكلمة <strong>داخل المستند</strong> مع ندرتها <strong>في المجموعة</strong>.</td>
+              <td>في <code>d5</code>: <code>customer = 1.3010 × 0.1549 = 0.2015</code>، بينما <code>drives = 1.0000 × 1.0000 = 1.0000</code>!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-green">
+        <div class="callout-title">🎯 لو سألك الدكتور: "إحنا بنطلع الـ TF-IDF ليه؟ مش كفاية TF أو IDF لوحده؟"</div>
+        <p>
+          <strong>الإجابة:</strong> لا يكفي أحدهما بمفرده!
+          <strong>TF لوحده</strong> ينحاز للكلمات الشائعة المتكررة داخل المستند حتى لو كانت غير مميزة في باقي المستندات (مثل <code>customer</code> المكررة في 7 مستندات).
+          و<strong>IDF لوحده</strong> لا يفرق بين مستند ذكر الكلمة مرة عابرة ومستند يتمحور حولها وكررها عدة مرات.
+          لذلك <strong>TF-IDF</strong> يعطي أعلى وزن فقط للكلمة التي تتكرر كثيراً في هذا المستند <strong>و</strong>تكون نادرة في باقي المجموعة؛ وهي المادة الخام التي نبني بها متجهات المستندات والاستعلامات لحساب التشابه والترتيب!
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 9: NORMALIZATION & COSINE ==================== -->
+    <section class="topic-card" id="norm-cosine">
+      <div class="sec-header">
+        <h2>9. التطبيع الإقليدي (L2 Normalization) وتشابه جيب التمام (Cosine Similarity)</h2>
+        <span class="pill pill-green">منع تحيز الطول والترتيب</span>
+      </div>
+
+      <h3>لماذا نطبع المتجهات (L2 Vector Normalization)؟</h3>
+      <p>
+        المستند الطويل (مثل <code>d8</code> بطول متجه <code>1.9984</code> أو <code>d10</code> بطول <code>1.5444</code>) يمتلك كلمات أكثر وأوزان TF-IDF أكبر بطبيعته مقارنة بمستند قصير مركز (مثل <code>d1</code> بطول <code>0.4270</code>).
+        بدون تطبيع، سيفوز المستند الطويل لمجرد طوله وليس لأنه أكثر صلة بموضوع الاستعلام!
+        عند قسمة كل وزن على طول المستند <code>|D| = √(sum(TF-IDF²))</code> تصبح جميع المتجهات بطول وحدة <strong><code>1.0000</code></strong> (Unit Vectors)، فتقاس الصلة بالاتجاه والزاوية فقط.
+      </p>
+
+      <h3>مقارنة: Cosine Similarity vs Euclidean Distance</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المعيار</th>
+              <th>ما الذي يقيسه؟</th>
+              <th>التأثر بطول المستند</th>
+              <th>في مشروعنا (بعد L2 Normalization)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cosine Similarity</strong></td>
+              <td>جيب تمام الزاوية <code>θ</code> بين متجه الاستعلام ومتجه المستند (التشابه في الاتجاه والموضوع).</td>
+              <td><strong>لا يتأثر بالطول!</strong> (Scale-invariant). تتراوح قيمته في <code>[0.0, 1.0]</code>.</td>
+              <td>بما أن <code>|Q|=1</code> و<code>|D|=1</code>، يتحول فوراً إلى الضرب النقطي البسيط: <code>sum(Q_norm × D_norm)</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Euclidean Distance</strong></td>
+              <td>المسافة الهندسية المستقيمة بين رأسي المتجهين في الفضاء.</td>
+              <td><strong>يتأثر بشدة بالطول</strong> (مستند يكرر نفس الجملة مرتين يبتعد هندسياً رغم تطابق الموضوع!).</td>
+              <td>لا نستخدمه مباشرة للترتيب؛ نستخدمه فقط في حساب طول كل متجه <code>|D|</code> أثناء التطبيع.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 10: QUERY TYPES ==================== -->
+    <section class="topic-card" id="query-types">
+      <div class="sec-header">
+        <h2>10. مقارنة أنواع الاستعلامات في المشروع (Term vs Phrase vs Boolean)</h2>
+        <span class="pill pill-amber">المحور الرابع — الاستعلامات</span>
+      </div>
+
+      <p>سؤال مهم جداً: <em>"إيه الفرق بين الاستعلامات اللي في المشروع؟ وإيه الفرق بين Boolean Query و Phrase Query؟"</em></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>نوع الاستعلام</th>
+              <th>كيف يعمل في مشروعنا؟</th>
+              <th>شرط التطابق</th>
+              <th>مثال من مشروعنا والنتيجة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Term Search</strong><br><small>(بحث بكلمة واحدة)</small></td>
+              <td>يجلب الـ Postings List مباشرة من <code>positional_index[term]</code> ثم يرتبها بالـ Cosine.</td>
+              <td>ظهور الكلمة مرة واحدة على الأقل في المستند.</td>
+              <td><code>customer</code> ⇒ 7 مستندات:<br><code>d1, d2, d5, d10, d9, d4, d7</code></td>
+            </tr>
+            <tr>
+              <td><strong>2. Phrase Query</strong><br><small>(استعلام عبارة متتالية)</small></td>
+              <td>يمر على مواضع الكلمة الأولى في المستندات المشتركة ويتحقق من شرط التتابع في <code>phrase_query.py</code>.</td>
+              <td><strong>الترتيب والتجاور الإلزامي:</strong><br><code>pos(w_{i+1}) = pos(w_i) + 1</code></td>
+              <td><code>"customer service"</code> ⇒ <code>d1, d2, d5, d10</code> (بمواقع <code>[1, 6]</code> في <code>d5</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>3. Boolean Query</strong><br><small>(استعلام منطقي: AND / AND NOT)</small></td>
+              <td>يطبق نظرية المجموعات (Set Theory) على نتائج العبارات عبر <code>boolean_query.py</code> ثم يرتب الناتج بالـ Cosine.</td>
+              <td><code>AND</code>: تحقق الشرطين معاً (A ∩ B).<br><code>AND NOT</code>: تحقق الأول واستبعاد الثاني (A \ B).</td>
+              <td><code>AND</code> ⇒ <code>[d5]</code> فقط.<br><code>AND NOT</code> ⇒ <code>[d1, d2, d10]</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-amber">
+        <div class="callout-title">⚡ الفرق الجوهري بين Phrase Query و Boolean Query (في سطرين للدكتور):</div>
+        <ul>
+          <li><strong>Phrase Query:</strong> يهتم بـ <strong>الترتيب والتجاور المكاني</strong> بين الكلمات المتتالية داخل المستند الواحد (مبني على <strong>الأرقام الموضعية</strong>: كلمة 2 بعد كلمة 1 مباشرة).</li>
+          <li><strong>Boolean Query:</strong> يهتم بـ <strong>المنطق الرياضي وعلاقة المجموعات</strong> بين شروط متعددة (سواء كانت الشروط عبارات أو كلمات) باستخدام روابط مثل <code>AND</code> و <code>AND NOT</code> و <code>OR</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 11: AND VS AND NOT ==================== -->
+    <section class="topic-card" id="boolean-and-not">
+      <div class="sec-header">
+        <h2>11. الفرق بين Boolean AND و Boolean AND NOT وكيف عملناهم في المشروع؟</h2>
+        <span class="pill pill-amber">سؤال أساسي متكرر</span>
+      </div>
+
+      <p>في مشروعنا، ننفذ الـ Boolean Queries على مخرجات الـ Phrase Queries (أي أن كل طرف في العملية البوليانية هو عبارة كاملة تم فحصها عبر Positional Index أولاً):</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th><code>"customer service" AND "sales growth"</code></th>
+              <th><code>"customer service" AND NOT "sales growth"</code></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>العملية الرياضية</strong></td>
+              <td><strong>تقاطع المجموعات (Intersection):</strong> <code>P1 ∩ P2</code></td>
+              <td><strong>طرح / فرق المجموعات (Difference):</strong> <code>P1 \ P2</code></td>
+            </tr>
+            <tr>
+              <td><strong>كيف عملناها في الكود؟</strong></td>
+              <td><code>set(first_docs).intersection(set(second_docs))</code> في <code>boolean_query.py</code></td>
+              <td><code>set(first_docs).difference(set(second_docs))</code> في <code>boolean_query.py</code></td>
+            </tr>
+            <tr>
+              <td><strong>المستندات قبل العملية</strong></td>
+              <td><code>P1 = {d1, d2, d5, d10}</code><br><code>P2 = {d3, d5, d7, d8}</code></td>
+              <td><code>P1 = {d1, d2, d5, d10}</code><br><code>P2 = {d3, d5, d7, d8}</code></td>
+            </tr>
+            <tr>
+              <td><strong>المستندات المسترجعة</strong></td>
+              <td><strong><code>['d5']</code> فقط</strong> (المستند الوحيد الذي ذكر العبارتين معاً).</td>
+              <td><strong><code>['d1', 'd2', 'd10']</code></strong> (تم استبعاد <code>d5</code> لاحتوائه على <code>sales growth</code>).</td>
+            </tr>
+            <tr>
+              <td><strong>متجه الاستعلام (القاعدة الحاسمة!)</strong></td>
+              <td>يتكون من <strong>كلمات العبارتين معاً</strong>:<br><code>['customer', 'service', 'sales', 'growth']</code><br>طول متجه الاستعلام <code>|Q| = 0.7064</code></td>
+              <td>يتكون من <strong>كلمات العبارة الأولى فقط!</strong>:<br><code>['customer', 'service']</code> (لأن <code>NOT</code> مجرد فلتر استبعاد).<br>طول متجه الاستعلام <code>|Q| = 0.4270</code></td>
+            </tr>
+            <tr>
+              <td><strong>النتائج والترتيب</strong></td>
+              <td>1. <code>d5</code> (Similarity = <strong>0.6376</strong>)</td>
+              <td>1. <code>d1</code> (<strong>1.0000</strong>)<br>2. <code>d2</code> (<strong>0.6147</strong>)<br>3. <code>d10</code> (<strong>0.2875</strong>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 12: BOOLEAN MODEL VS VSM ==================== -->
+    <section class="topic-card" id="models-compare">
+      <div class="sec-header">
+        <h2>12. مقارنة النماذج: Boolean Retrieval Model vs Vector Space Model (والنموذج الهجين في مشروعنا)</h2>
+        <span class="pill pill-amber">سؤال ربط المنهج بالمشروع</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>وجه المقارنة</th>
+              <th>Boolean Retrieval Model</th>
+              <th>Vector Space Model (VSM)</th>
+              <th>النظام الهجين في مشروعنا</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>أساس العمل</strong></td>
+              <td>تطابق تام ثنائي (<strong>Match / No Match</strong>) باستخدام منطق المجموعات.</td>
+              <td>تمثيل النصوص والاستعلام كمتجهات في فضاء الأبعاد وحساب الزاوية (<strong>Partial Match</strong>).</td>
+              <td><strong>مرحلتان متكاملتان (Two-Stage Pipeline):</strong></td>
+            </tr>
+            <tr>
+              <td><strong>هل يرتب النتائج (Ranking)؟</strong></td>
+              <td><strong>لا!</strong> كل المستندات المطابقة متساوية في الأهمية.</td>
+              <td><strong>نعم!</strong> يرتب تنازلياً من <code>1.0</code> إلى <code>0.0</code>.</td>
+              <td><strong>المرحلة 1 (Boolean/Positional Filter):</strong> تحديد المستندات المطابقة للشرط الصارم فقط.<br><strong>المرحلة 2 (VSM Cosine Ranking):</strong> حساب التشابه وترتيب تلك المستندات المسترجعة فقط!</td>
+            </tr>
+            <tr>
+              <td><strong>ملاحظة مهمة في الترتيب</strong></td>
+              <td>—</td>
+              <td>يقارن الاستعلام بكل المستندات في المجموعة.</td>
+              <td>نحسب Similarity للمستندات المطابقة <strong>فقط</strong> وليس للعشر مستندات كلها.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 13: EVALUATION & TOLERANT ==================== -->
+    <section class="topic-card" id="eval-tolerant">
+      <div class="sec-header">
+        <h2>13. أسئلة احتياطية من المحاضرات: التقييم (Evaluation) و Tolerant Retrieval</h2>
+        <span class="pill pill-purple">درع حماية لأي سؤال خارجي</span>
+      </div>
+      <p>لأن ملفات المادة تشمل محاضرة <strong>Evaluation (6)</strong> ومحاضرة <strong>Dictionaries &amp; Tolerant Retrieval (8)</strong>، فهذه ملخصات سريعة لو تطرق الدكتور لهما:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المقياس / المفهوم</th>
+              <th>المعادلة / الآلية</th>
+              <th>المعنى ببساطة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Precision (الدقة)</strong></td>
+              <td><code>TP / (TP + FP)</code> = (ذات الصلة المسترجعة) ÷ (كل المسترجع)</td>
+              <td>كم نسبة النتائج الصحيحة من إجمالي ما أظهره محرك البحث؟</td>
+            </tr>
+            <tr>
+              <td><strong>Recall (الاستدعاء / الشمول)</strong></td>
+              <td><code>TP / (TP + FN)</code> = (ذات الصلة المسترجعة) ÷ (كل ذات الصلة الموجودة)</td>
+              <td>كم نسبة المستندات الصحيحة التي نجح محرك البحث في اصطيادها من إجمالي الصحيح في قاعدة البيانات؟</td>
+            </tr>
+            <tr>
+              <td><strong>F1-Score</strong></td>
+              <td><code>2 × (Precision × Recall) / (Precision + Recall)</code></td>
+              <td>المتوسط التوافقي الذي يوازن بين Precision و Recall.</td>
+            </tr>
+            <tr>
+              <td><strong>Wildcard Queries &amp; K-gram</strong></td>
+              <td>تقطيع الكلمة لأجزاء بطول <code>k</code> (مثل <code>$ca</code>, <code>car</code>, <code>are</code>)</td>
+              <td>تستخدم للبحث عن كلمات ناقصة الحروف مثل <code>cust*</code> (Tolerant Retrieval).</td>
+            </tr>
+            <tr>
+              <td><strong>Edit Distance (Levenshtein) &amp; Soundex</strong></td>
+              <td><strong>Edit Distance:</strong> أقل عدد عمليات (حذف/إضافة/تبديل) لتحويل كلمة لأخرى.<br><strong>Soundex:</strong> فهرسة صوتية حسب النطق.</td>
+              <td>لتصحيح الأخطاء الإملائية (Spelling Correction) والبحث بالكلمات المتشابهة نطقاً.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 14: RAPID FIRE TRICK QUESTIONS ==================== -->
+    <section class="topic-card" id="rapid-fire">
+      <div class="sec-header">
+        <h2>14. 🔥 الأسئلة الخادعة والسريعة وإجابتها في 10 ثوانٍ</h2>
+        <span class="pill pill-rose">راجعها قبل الدخول مباشرة!</span>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>1. ليه في <code>d1</code> طلعت Cosine Similarity = 1.0000 في استعلام <code>"customer service"</code>؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          لأن نص المستند <code>d1</code> هو بالضبط <code>"customer service"</code> ولا يحتوي أي كلمات أخرى! فمتجه <code>d1</code> المطبع مطابق تماماً لمتجه الاستعلام <code>Q</code> في الاتجاه والزاوية بينهما <code>0°</code>، وبما أن <code>cos(0°) = 1.0</code>، فالنتيجة <code>1.0000</code>.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>2. لو مستند فيه الكلمتين <code>customer</code> و <code>service</code> بس مش ورا بعض (مثلاً <code>service ... customer</code>)؛ هل بيطلع في Phrase Query؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          <strong>لا!</strong> لأن الـ Phrase Query يشترط الترتيب والتجاور الصارم: <code>pos(service) = pos(customer) + 1</code>. وجود الكلمتين متباعدتين أو معكوستين لا يطابق الشرط.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>3. لو كلمة ظهرت في كل الـ 10 مستندات (DF = 10)، إيه اللي يحصل لقيمة IDF و TF-IDF بتاعتها؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          تصبح قيمة <code>IDF = log10(10 / 10) = log10(1) = 0.0000</code>، وبالتالي عند ضرب <code>WTF × 0</code> تصبح قيمة <code>TF-IDF = 0</code> لأن الكلمة لا تملك أي قدرة تمييزية بين المستندات.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>4. في <code>d5</code> كلمة <code>customer</code> اتكررت مرتين (TF=2) وكلمة <code>drives</code> ظهرت مرة واحدة (TF=1)؛ ليه <code>drives</code> ليها TF-IDF أعلى (1.0000) من <code>customer</code> (0.2015)؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          لأن <code>customer</code> شائعة جداً وظهرت في 7 مستندات (<code>IDF = 0.1549</code>) والتخميد اللوغاريتمي حصر وزن تكرارها عند <code>1.3010</code>، بينما <code>drives</code> كلمة حصرية ونادرة جداً لم تظهر إلا في <code>d5</code> فقط (<code>DF = 1, IDF = 1.0000</code>).
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>5. هل التطبيع (Normalization) بيغير المستندات المسترجعة، ولا بيغير ترتيبها فقط؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          التطبيع والـ Cosine Ranking <strong>لا يغيران المستندات المسترجعة أبداً</strong>؛ مرحلة الاسترجاع (Phrase / Boolean) هي التي تحدد المستندات المطابقة، بينما مرحلة الـ Cosine والـ Normalization تقومان بحساب الدرجة و<strong>الترتيب التنازلي</strong> للمستندات المطابقة فقط لحل مشكلة تحيز طول المستند.
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>6. إزاي بتضمن إن النظام شغال صح لو حطينا فيه ملفات من مجال تاني غير الـ Business (Dataset Flexibility)؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          كود الـ Loader يقرأ ديناميكياً كل ملفات <code>.txt</code> في أي مجلد بأي عدد <code>N</code> وأي أسماء ملفات (وليس <code>d1..d10</code> فقط)، ومعادلة <code>IDF = log10(N / DF)</code> تحسب <code>N = len(docs)</code> تلقائياً. وأثبتنا ذلك عملياً على داتاسيت ثانية في مجال الرعاية الصحية (<code>data_healthcare</code> بـ 5 ملفات <code>patient_1..patient_5</code>) سواء من الـ CMD أو من الـ Web GUI!
+        </div>
+      </div>
+
+      <div class="qa-item">
+        <div class="qa-q" onclick="this.parentElement.classList.toggle('collapsed')">
+          <span>7. لو مفيش Spark متثبت على الجهاز، إيه اللي يحصل لما نشغل الـ Pipeline؟</span>
+          <span>▼</span>
+        </div>
+        <div class="qa-a">
+          المشروع مصمم بنمط هندسي آمن (Graceful Fallback + Strategy Switch عبر <code>use_spark</code>): في بيئة Spark الفعلية يبني الفهرس الموزع بـ RDD Transformations (<code>_build_with_spark</code>)، وإذا لم تتوفر بيئة Java/Spark محلياً ينتقل بسلاسة للمحرك المرجعي في Python (<code>_build_with_python</code>) مع التأكد عبر الاختبارات أن المخرجات متطابقة 100%.
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+function filterSections(query) {
+  const q = query.trim().toLowerCase();
+  const cards = document.querySelectorAll('section.topic-card');
+  cards.forEach(card => {
+    const text = card.textContent.toLowerCase();
+    card.style.display = (!q || text.includes(q)) ? 'block' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>

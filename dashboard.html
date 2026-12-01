@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Storage & Retrieval (IR) System — Interactive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --success-light: #ecfdf5;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --purple-light: #f5f3ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --radius: 12px;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+      text-align: left;
+    }
+
+    .container { max-width: 1350px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 24px 32px;
+      border-radius: var(--radius);
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.25);
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-title h1 { font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .header-title p { font-size: 14px; opacity: 0.9; margin-top: 4px; }
+    .header-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Dataset Selector Bar */
+    .dataset-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+    .dataset-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .dataset-select {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      background: var(--bg);
+      cursor: pointer;
+      outline: none;
+    }
+    .file-upload-btn {
+      background: var(--purple-light);
+      color: var(--purple);
+      border: 1px dashed var(--purple);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .file-upload-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Tabs Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      background: white;
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--bg); color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2); }
+
+    /* Tab Content */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Card Box */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .card-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    /* Search Engine Box */
+    .search-box {
+      background: white;
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.12);
+      margin-bottom: 24px;
+    }
+    .search-input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 280px;
+      padding: 13px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .search-type-select {
+      padding: 13px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      background: var(--bg);
+      outline: none;
+      cursor: pointer;
+    }
+    .btn-search {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+    .btn-search:hover { background: var(--primary-hover); }
+
+    /* Quick Preset Queries */
+    .presets-label { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+    .presets-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-preset {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .btn-preset:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+
+    /* Results List */
+    .results-container { margin-top: 20px; }
+    .results-summary {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      padding: 12px 18px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .result-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .result-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .doc-badge {
+      background: #1e293b;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .rank-1 { background: #fef08a; color: #854d0e; }
+    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-3 { background: #fed7aa; color: #9a3412; }
+    .rank-other { background: var(--bg); color: var(--text-muted); }
+
+    .score-meter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .score-bar-bg {
+      flex: 1;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+    .score-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 15px;
+      color: #047857;
+      min-width: 65px;
+      text-align: right;
+    }
+
+    .doc-text-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .highlight {
+      background: #fde047;
+      color: #713f12;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #facc15;
+    }
+    .positions-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* Math Breakdown Box */
+    .math-accordion {
+      margin-top: 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    .math-toggle {
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .math-body {
+      display: none;
+      background: #f1f5f9;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      margin-top: 8px;
+      line-height: 1.7;
+    }
+
+    /* Tables Style */
+    .table-container {
+      overflow-x: auto;
+      max-height: 520px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      padding: 10px 14px;
+      position: sticky;
+      top: 0;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    tr:hover td { background: var(--primary-light); }
+    .term-col { font-weight: 700; color: #1e3a8a; }
+
+    /* Conceptual Accordion */
+    .concept-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .concept-header {
+      padding: 16px 20px;
+      background: #f8fafc;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.15s;
+    }
+    .concept-header:hover { background: var(--primary-light); }
+    .concept-body {
+      display: none;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.75;
+      background: white;
+    }
+    .concept-body ul { margin: 8px 0 8px 22px; }
+    .concept-card.open .concept-body { display: block; }
+    .concept-card.open .concept-icon { transform: rotate(180deg); }
+    .formula-box {
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      margin: 10px 0;
+      white-space: pre-wrap;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+
+    .pos-term-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+    }
+    .pos-term-title { font-weight: 800; color: #1e3a8a; font-size: 14px; margin-bottom: 6px; }
+    .pos-term-count { font-weight: 500; color: var(--text-muted); font-size: 12px; margin-left: 6px; }
+    .pos-posting-row { display: flex; align-items: center; gap: 10px; margin: 4px 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .doc-pill {
+      display: inline-block;
+      min-width: 42px;
+      text-align: center;
+      padding: 2px 8px;
+      border-radius: 5px;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .ranking-details-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-top: 4px solid #1e293b;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-top: 24px;
+      box-shadow: var(--shadow);
+    }
+    .ranking-details-header {
+      background: #1e293b;
+      color: white;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sub-section-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 16px 0 8px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 40px;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <h1>🔍 Information Storage & Retrieval (IR) System</h1>
+      <p>PySpark Positional Indexing & Vector Space Model Search Engine — Interactive Presentation GUI</p>
+    </div>
+    <div class="header-badges">
+      <span class="badge" id="corpusBadge">🚀 Business Corpus (N=10)</span>
+      <span class="badge" id="vocabBadge">📚 25 Vocabulary Terms</span>
+      <span class="badge">⚡ Vector Space Model & L2 Norm</span>
+      <span class="badge">👑 Lead: @mostafaelsonny</span>
+    </div>
+  </header>
+
+  <!-- Dataset Flexibility & Import Bar (Coversheet Bonus Feature) -->
+  <div class="dataset-bar">
+    <div class="dataset-info">
+      <span style="font-weight: 800; font-size: 14px;">📂 Active Dataset:</span>
+      <select id="datasetSelect" class="dataset-select" onchange="switchDataset(this.value)">
+        <option value="business">📊 Business Corpus (Fall 2026 Benchmark - 10 Docs)</option>
+        <option value="healthcare">🏥 Healthcare Corpus (Bonus Demo - 5 Docs)</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <label class="file-upload-btn" title="Select 2 or more .txt files together">
+        <span>📤 Import Text Files (.txt)</span>
+        <input type="file" id="fileUploader" multiple accept=".txt" style="display:none;" onchange="handleFileUpload(event)">
+      </label>
+      <label class="file-upload-btn" style="background:#eff6ff; color:#2563eb; border-color:#2563eb;" title="Select a whole folder containing .txt documents">
+        <span>📁 Import Folder</span>
+        <input type="file" id="folderUploader" webkitdirectory directory multiple style="display:none;" onchange="handleFileUpload(event)">
+      </label>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-search', this)">🔍 Search & Ranking (Part B)</button>
+    <button class="tab-btn" onclick="switchTab('tab-matrices', this)">📊 Index & Statistics Tables (Part A)</button>
+    <button class="tab-btn" onclick="switchTab('tab-concepts', this)">💡 Conceptual Questions (Part C)</button>
+    <button class="tab-btn" onclick="switchTab('tab-corpus', this)">📄 Corpus Viewer</button>
+  </div>
+
+  <!-- TAB 1: Search Engine (Part B) -->
+  <div id="tab-search" class="tab-content active">
+
+    <div class="search-box">
+      <div class="search-input-group">
+        <input type="text" id="queryInput" class="search-input" placeholder="Enter a single term, phrase, or Boolean query (AND / AND NOT)..." value="customer service" onkeydown="if(event.key==='Enter') runSearch()">
+        <select id="queryType" class="search-type-select">
+          <option value="auto">⚡ Auto Detect Mode</option>
+          <option value="term">Term Search (Single Word)</option>
+          <option value="phrase">Phrase Query (Consecutive Words)</option>
+          <option value="and">Boolean AND (Intersection)</option>
+          <option value="and_not">Boolean AND NOT (Exclusion)</option>
+        </select>
+        <button class="btn-search" onclick="runSearch()">
+          <span>Search & Rank</span>
+          <span>⚡</span>
+        </button>
+      </div>
+
+      <div class="presets-label">⚡ Quick Benchmark Presets (Click to Run):</div>
+      <div class="presets-buttons" id="presetsButtons">
+        <!-- Generated dynamically based on active dataset -->
+      </div>
+    </div>
+
+    <!-- Results Container -->
+    <div class="results-container" id="resultsArea">
+      <!-- Generated via JavaScript -->
+    </div>
+
+  </div>
+
+  <!-- TAB 2: Matrices (Part A) -->
+  <div id="tab-matrices" class="tab-content">
+    <div id="singleDocWarning" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-left:5px solid #d97706; color:#92400e; padding:14px 18px; border-radius:10px; margin-bottom:20px; font-size:14px;">
+      <strong>⚠️ Mathematical Notice (Single Document N = 1):</strong>
+      You imported <strong>only 1 document</strong>, so every term has <code>DF = 1</code>, giving
+      <code>IDF = log10(1 / 1) = 0.0000</code>. Consequently, <code>TF-IDF</code> and <code>Cosine Similarity</code> equal <code>0.0000</code>, while <code>Raw TF</code> and <code>Weighted TF</code> remain populated below.
+      <br>💡 <strong>Tip:</strong> Import <strong>2 or more .txt files together</strong> (or a whole folder) to see full non-zero IDF, TF-IDF, and similarity rankings.
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📇 1. Full Positional Index</div>
+        <span class="badge" style="background:#6b21a8; color:white;">1-Based Sequential Positions</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        Lists each vocabulary term, document count, document IDs, and all 1-based token positions within each document.
+      </p>
+      <div class="table-container" id="positionalIndexTableContainer" style="padding: 12px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📊 2. Term Frequency (TF) Matrix — Raw Counts</div>
+        <span class="badge" style="background:#0f766e; color:white;" id="tfMatrixBadge">Raw TF</span>
+      </div>
+      <div class="table-container" id="rawTfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📉 3. Weighted TF Matrix (1 + log10(TF) when TF &gt; 0, else 0)</div>
+        <span class="badge" style="background:#0d9488; color:white;">Logarithmic TF</span>
+      </div>
+      <div class="table-container" id="weightedTfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📈 4. Document Frequency (DF) and Inverse Document Frequency (IDF)</div>
+        <span class="badge" style="background:#065f46; color:white;">IDF = log10(N / DF)</span>
+      </div>
+      <div class="table-container" id="dfIdfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧮 5. TF-IDF Matrix (Weighted TF × IDF)</div>
+        <span class="badge" style="background:#b45309; color:white;">Unnormalized Weights</span>
+      </div>
+      <div class="table-container" id="rawTfidfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📏 6. Document Vector Lengths (L2 Euclidean Norm)</div>
+        <span class="badge" style="background:#4338ca; color:white;">|D| = sqrt(sum(TF-IDF²))</span>
+      </div>
+      <div class="table-container" id="docLengthsTableContainer" style="max-width: 480px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📐 7. Normalized TF-IDF Matrix (TF-IDF ÷ Vector Length)</div>
+        <span class="badge" style="background:#1e3a8a; color:white;" id="normBadge">Matrix</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        Each column is divided by its document vector length |D|, producing unit vectors of L2 length = 1.0000 for fair similarity comparison.
+      </p>
+      <div class="table-container" id="normTfidfTableContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Conceptual Questions (Part C) -->
+  <div id="tab-concepts" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🎓 Part C: Theoretical & Conceptual Explanations</div>
+        <span class="badge" style="background:#1e3a8a; color:white;">Oral Defense Reference</span>
+      </div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">
+        Expand each card below for complete academic explanations, formulas, and concrete examples from the assigned Business dataset:
+      </p>
+
+      <!-- Q1 -->
+      <div class="concept-card open">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>1. Positional vs. Non-Positional Indexing (Phrase Query Support)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>Limitation of Non-Positional Index:</strong> A standard inverted index only records which documents contain a term, losing token order and proximity. Thus, it cannot verify whether two query terms appear consecutively and produces false positives.</p>
+          <p><strong>Positional Index Solution:</strong> Stores the exact 1-based position list for every term occurrence inside each document, enabling strict adjacency verification:</p>
+          <div class="formula-box">Position(word_{i+1}) = Position(word_i) + 1</div>
+          <p><strong>Dataset Example:</strong> In document <code>d2</code> (<em>"customer service improves customer satisfaction"</em>), <code>customer</code> appears at positions <code>[1, 4]</code> and <code>service</code> at <code>[2]</code>. Checking <code>1 + 1 = 2</code> confirms a contiguous match at starting position <code>1</code>, while <code>4 + 1 = 5 ≠ 2</code> discards the second occurrence.</p>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>2. Inverse Relationship between DF and IDF (Why Ubiquitous Terms Get IDF = 0)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>Inverse Relationship:</strong> Document Frequency (<code>DF</code>) counts how many documents contain a term. As a term becomes more common across documents, its discriminative power decreases, yielding a lower <code>IDF</code> weight:</p>
+          <div class="formula-box">IDF(t) = log10( N / DF(t) )</div>
+          <p><strong>Why IDF = 0 when DF = N:</strong> If a term appears in every document in the collection (<code>DF = N</code>), then:</p>
+          <div class="formula-box">IDF = log10( N / N ) = log10( 1 ) = 0.0000</div>
+          <p><strong>Dataset Example:</strong> Rare term <code>revenue</code> (<code>DF = 1</code>) receives <code>IDF = log10(10/1) = 1.0000</code>, whereas common term <code>customer</code> (<code>DF = 7</code>) receives <code>IDF = log10(10/7) = 0.1549</code>.</p>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>3. Impact of Term Frequency & Logarithmic Damping (WTF)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>Problem with Raw TF:</strong> A document repeating a word 10 times is not 10× more relevant than one mentioning it once (diminishing marginal utility). Raw TF rewards keyword stuffing.</p>
+          <div class="formula-box">WTF(t, D) = 1 + log10( TF(t, D) )   [if TF > 0, else 0]</div>
+          <p><strong>Dataset Example:</strong> In <code>d5</code>, <code>customer</code> appears twice (<code>TF = 2</code>). Instead of doubling its weight to 2.0, logarithmic damping yields <code>1 + log10(2) = 1.3010</code> (+30.1% boost).</p>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>4. Purpose of TF-IDF Weighting & L2 Vector Length Normalization</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>Purpose of TF-IDF:</strong> Combines local term salience within a document (<code>WTF</code>) with global term rarity across the corpus (<code>IDF</code>).</p>
+          <p><strong>Document Length Bias & L2 Normalization:</strong> Long documents contain more words and naturally produce larger unnormalized vector magnitudes. Dividing every weight by the document's Euclidean norm maps all vectors onto the unit hypersphere:</p>
+          <div class="formula-box">|D| = sqrt( sum( w(t, D)^2 ) )   ==>   D_norm(t, D) = w(t, D) / |D|   (|D_norm| = 1.0000)</div>
+          <p><strong>Result:</strong> Similarity depends strictly on vector direction (cosine angle) rather than document length.</p>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>5. Cosine Similarity Scoring & Descending Document Ranking</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p>Since both the query vector and document vectors are L2-normalized to unit length (<code>|Q| = 1.0</code>, <code>|D| = 1.0</code>), cosine similarity simplifies to the direct dot product:</p>
+          <div class="formula-box">Similarity(Q_norm, D_norm) = Q_norm · D_norm = sum( Q_norm(t) × D_norm(t, D) )</div>
+          <p><strong>Score Bounds & Ranking:</strong> Scores lie in <code>[0.0, 1.0]</code>. Matched documents are sorted in strictly descending order (e.g., for <code>"customer service"</code>: <code>d1 (1.0000) &gt; d2 (0.6147) &gt; d5 (0.4159) &gt; d10 (0.2875)</code>).</p>
+        </div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="concept-card">
+        <div class="concept-header" onclick="toggleConcept(this)">
+          <span>6. Boolean AND vs. AND NOT Execution (Query Vectorization Rule)</span>
+          <span class="concept-icon">▼</span>
+        </div>
+        <div class="concept-body">
+          <p><strong>Set-Theoretic Operations:</strong></p>
+          <ul>
+            <li><strong>Boolean AND:</strong> Set intersection <code>P1 ∩ P2</code>. For <code>"customer service" AND "sales growth"</code>: <code>{d1, d2, d5, d10} ∩ {d3, d5, d7, d8} = {d5}</code> (Similarity = <code>0.6376</code>).</li>
+            <li><strong>Boolean AND NOT:</strong> Set difference <code>P1 \ P2</code>. For <code>"customer service" AND NOT "sales growth"</code>: <code>{d1, d2, d5, d10} \ {d3, d5, d7, d8} = {d1, d2, d10}</code> (excludes <code>d5</code>).</li>
+          </ul>
+          <p><strong>Crucial Vectorization Rule:</strong></p>
+          <div class="formula-box">AND:     Query Vector = Terms(P1) ∪ Terms(P2)   ['customer', 'service', 'sales', 'growth']
+AND NOT: Query Vector = Terms(P1) ONLY          ['customer', 'service']</div>
+          <p>In <code>AND NOT</code>, Phrase 2 acts strictly as a negative exclusion filter and must not pollute the positive query vector.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB 4: Corpus Viewer -->
+  <div id="tab-corpus" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📄 Active Document Corpus</div>
+        <span class="badge" style="background:#1e3a8a; color:white;" id="corpusCountBadge">Loading...</span>
+      </div>
+      <div id="corpusContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px;"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>🎓 Information Storage & Retrieval (IR) System — Faculty of Computers & Artificial Intelligence</p>
+    <p style="margin-top: 4px; font-weight: 700;">Team: Mostafa (Team Lead) • Monzer • Ebrahim • Rovan • Febronia</p>
+  </footer>
+
+</div>
+
+<script>
+// --- Datasets Definitions ---
+const DATASETS = {
+  "business": {
+    name: "Business Corpus (Fall 2026 Benchmark - 10 Docs)",
+    badge: "🚀 Business Corpus (N=10)",
+    presets: [
+      { text: "customer service", label: "🎯 Phrase 1: 'customer service'", type: "phrase" },
+      { text: "sales growth", label: "📈 Phrase 2: 'sales growth'", type: "phrase" },
+      { text: "customer", label: "🔤 Term: 'customer'", type: "term" },
+      { text: "customer service AND sales growth", label: "🤝 Boolean AND", type: "and" },
+      { text: "customer service AND NOT sales growth", label: "🚫 Boolean AND NOT", type: "and_not" }
+    ],
+    corpus: {
+      "d1": "customer service",
+      "d2": "customer service improves customer satisfaction",
+      "d3": "sales growth strategy improves revenue",
+      "d4": "market research identifies customer needs and trends",
+      "d5": "customer service drives sales growth customer service improves sales",
+      "d6": "market research supports business strategy",
+      "d7": "product development improves sales growth through customer feedback",
+      "d8": "sales growth sales performance reflects market research and business trends",
+      "d9": "product development product design improves customer satisfaction",
+      "d10": "customer service improves customer satisfaction business operations market strategy research"
+    }
+  },
+  "healthcare": {
+    name: "Healthcare Corpus (Bonus Demo - 5 Docs)",
+    badge: "🏥 Healthcare Corpus (N=5)",
+    presets: [
+      { text: "medical care", label: "🩺 Phrase: 'medical care'", type: "phrase" },
+      { text: "cardiac patient", label: "❤️ Phrase: 'cardiac patient'", type: "phrase" },
+      { text: "patient", label: "🔤 Term: 'patient'", type: "term" },
+      { text: "cardiac patient AND medical care", label: "🤝 Boolean AND", type: "and" },
+      { text: "cardiac patient AND NOT clinical research", label: "🚫 Boolean AND NOT", type: "and_not" }
+    ],
+    corpus: {
+      "patient_1": "cardiac patient requires intensive medical care and regular monitoring",
+      "patient_2": "medical care improves patient recovery and clinical satisfaction",
+      "patient_3": "clinical research identifies cardiac health trends and diagnostic care",
+      "patient_4": "emergency medical care supports patient treatment",
+      "patient_5": "cardiac patient treatment reflects modern medical care"
+    }
+  }
+};
+
+let currentDatasetKey = "business";
+let currentCorpus = DATASETS.business.corpus;
+let currentPosIndex = {};
+let currentRawTF = {};
+let currentWTF = {};
+let currentDF = {};
+let currentIDF = {};
+let currentRawTfidf = {};
+let currentNormTfidf = {};
+let currentLengths = {};
+
+function naturalCompare(a, b) {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
+
+// Build Positional Index & TF-IDF Dynamically for Any Corpus
+function computeIRState(corpus) {
+  currentPosIndex = {};
+  const docIds = Object.keys(corpus).sort(naturalCompare);
+
+  // 1. Positional Index
+  docIds.forEach(doc => {
+    const words = corpus[doc].toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+    words.forEach((w, idx) => {
+      const pos = idx + 1; // 1-based
+      if (!currentPosIndex[w]) currentPosIndex[w] = {};
+      if (!currentPosIndex[w][doc]) currentPosIndex[w][doc] = [];
+      currentPosIndex[w][doc].push(pos);
+    });
+  });
+
+  // 2. DF & IDF
+  const N = docIds.length;
+  currentDF = {};
+  currentIDF = {};
+  for (const term in currentPosIndex) {
+    currentDF[term] = Object.keys(currentPosIndex[term]).length;
+    currentIDF[term] = Math.log10(N / currentDF[term]);
+  }
+
+  // 3. Raw TF, Weighted TF, TF-IDF, Document Vector Lengths
+  currentRawTF = {};
+  currentWTF = {};
+  currentRawTfidf = {};
+  currentLengths = {};
+
+  for (const term in currentPosIndex) {
+    currentRawTF[term] = {};
+    currentWTF[term] = {};
+    currentRawTfidf[term] = {};
+    docIds.forEach(doc => {
+      const tf = (currentPosIndex[term][doc] || []).length;
+      currentRawTF[term][doc] = tf;
+      if (tf > 0) {
+        const wtf = 1 + Math.log10(tf);
+        currentWTF[term][doc] = wtf;
+        currentRawTfidf[term][doc] = wtf * currentIDF[term];
+      } else {
+        currentWTF[term][doc] = 0.0;
+        currentRawTfidf[term][doc] = 0.0;
+      }
+    });
+  }
+
+  docIds.forEach(doc => {
+    let sumSq = 0;
+    for (const term in currentPosIndex) {
+      sumSq += (currentRawTfidf[term][doc] || 0) ** 2;
+    }
+    currentLengths[doc] = Math.sqrt(sumSq);
+  });
+
+  // 4. Normalized TF-IDF
+  currentNormTfidf = {};
+  for (const term in currentPosIndex) {
+    currentNormTfidf[term] = {};
+    docIds.forEach(doc => {
+      const len = currentLengths[doc];
+      currentNormTfidf[term][doc] = len > 0 ? (currentRawTfidf[term][doc] / len) : 0.0;
+    });
+  }
+}
+
+// Switch Dataset
+function switchDataset(key) {
+  currentDatasetKey = key;
+  currentCorpus = DATASETS[key].corpus;
+  document.getElementById('corpusBadge').textContent = DATASETS[key].badge;
+  initDatasetUI();
+}
+
+// Custom Upload (supports both multi-file and folder import)
+function handleFileUpload(event) {
+  const allFiles = Array.from(event.target.files || []);
+  const files = allFiles.filter(f => f.name.toLowerCase().endsWith('.txt'));
+  if (files.length === 0) {
+    alert("No .txt files were found in the selection!");
+    event.target.value = "";
+    return;
+  }
+
+  const newCorpus = {};
+  let loaded = 0;
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    const docId = file.name.replace(/\.[^/.]+$/, "");
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const content = e.target.result.trim();
+      if (content.length > 0) {
+        newCorpus[docId] = content;
+      }
+      loaded++;
+      if (loaded === files.length) {
+        const docKeys = Object.keys(newCorpus).sort(naturalCompare);
+        if (docKeys.length === 0) {
+          alert("The selected files are empty and contain no text!");
+          return;
+        }
+        // Build helpful auto-presets from the uploaded documents
+        const firstDocWords = newCorpus[docKeys[0]].toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+        const autoPresets = [];
+        if (firstDocWords.length >= 1) {
+          autoPresets.push({ text: firstDocWords[0], label: `🔤 Term: '${firstDocWords[0]}'`, type: "term" });
+        }
+        if (firstDocWords.length >= 2) {
+          const phrase = `${firstDocWords[0]} ${firstDocWords[1]}`;
+          autoPresets.push({ text: phrase, label: `🎯 Phrase: '${phrase}'`, type: "phrase" });
+        }
+
+        DATASETS["custom"] = {
+          name: `Custom Upload (${docKeys.length} Docs)`,
+          badge: `📁 Custom Upload (N=${docKeys.length})`,
+          presets: autoPresets,
+          corpus: newCorpus
+        };
+        const sel = document.getElementById('datasetSelect');
+        let opt = sel.querySelector("option[value='custom']");
+        if (!opt) {
+          opt = document.createElement("option");
+          opt.value = "custom";
+          sel.appendChild(opt);
+        }
+        opt.textContent = `📁 Custom Upload (${docKeys.length} Docs)`;
+        sel.value = "custom";
+        switchDataset("custom");
+      }
+    };
+    reader.readAsText(file);
+  }
+  event.target.value = "";
+}
+
+function initDatasetUI() {
+  computeIRState(currentCorpus);
+  const docCount = Object.keys(currentCorpus).length;
+  const termsCount = Object.keys(currentPosIndex).length;
+  document.getElementById('vocabBadge').textContent = `📚 ${termsCount} Vocabulary Terms`;
+  document.getElementById('corpusCountBadge').textContent = `${docCount} Documents`;
+  document.getElementById('normBadge').textContent = `${termsCount} Terms × ${docCount} Docs`;
+  const tfBadge = document.getElementById('tfMatrixBadge');
+  if (tfBadge) tfBadge.textContent = `${termsCount} Terms × ${docCount} Docs`;
+
+  // Show/hide N=1 mathematical warning in Part A
+  const warnEl = document.getElementById('singleDocWarning');
+  if (warnEl) {
+    warnEl.style.display = docCount === 1 ? 'block' : 'none';
+  }
+
+  // Render presets
+  const presetsArea = document.getElementById('presetsButtons');
+  presetsArea.innerHTML = '';
+  const presets = DATASETS[currentDatasetKey].presets || [];
+  presets.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-preset';
+    btn.innerHTML = `<span>${p.label}</span>`;
+    btn.onclick = () => setPreset(p.text, p.type);
+    presetsArea.appendChild(btn);
+  });
+
+  if (presets.length > 0) {
+    setPreset(presets[0].text, presets[0].type);
+  } else {
+    runSearch();
+  }
+
+  renderPartATables();
+  renderCorpus();
+}
+
+// Switch Tabs
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  if (btnEl) btnEl.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// Preset Setter
+function setPreset(query, type) {
+  document.getElementById('queryInput').value = query;
+  document.getElementById('queryType').value = type;
+  runSearch();
+}
+
+// Search Logic
+function searchPhraseEngine(phrase) {
+  const words = phrase.toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+  if (words.length === 0) return {};
+  if (words.length === 1) {
+    const term = words[0];
+    const res = {};
+    if (currentPosIndex[term]) {
+      for (const d in currentPosIndex[term]) res[d] = [...currentPosIndex[term][d]];
+    }
+    return res;
+  }
+
+  const firstTerm = words[0];
+  if (!currentPosIndex[firstTerm]) return {};
+  const candidateDocs = Object.keys(currentPosIndex[firstTerm]).filter(doc => {
+    return words.every(w => currentPosIndex[w] && currentPosIndex[w][doc]);
+  });
+
+  const results = {};
+  candidateDocs.forEach(doc => {
+    const starts = [];
+    const firstPositions = currentPosIndex[firstTerm][doc];
+    firstPositions.forEach(startPos => {
+      let match = true;
+      for (let offset = 1; offset < words.length; offset++) {
+        const nextWord = words[offset];
+        if (!currentPosIndex[nextWord][doc].includes(startPos + offset)) {
+          match = false;
+          break;
+        }
+      }
+      if (match) starts.push(startPos);
+    });
+    if (starts.length > 0) results[doc] = starts;
+  });
+  return results;
+}
+
+function runSearch() {
+  const query = document.getElementById('queryInput').value.trim();
+  let type = document.getElementById('queryType').value;
+
+  // Auto detect
+  if (type === 'auto') {
+    if (/\s+and\s+not\s+/i.test(query)) type = 'and_not';
+    else if (/\s+and\s+/i.test(query)) type = 'and';
+    else if (query.split(/\s+/).filter(Boolean).length > 1) type = 'phrase';
+    else type = 'term';
+  }
+
+  let matchedDocs = [];
+  let phraseDetails = {}; // doc -> [{phrase, starts, len}]
+  let queryTerms = [];
+  let explanation = "";
+
+  if (type === 'and_not') {
+    const parts = query.split(/\s+and\s+not\s+/i);
+    const p1 = parts[0]?.trim() || "";
+    const p2 = parts[1]?.trim() || "";
+    const p1Len = p1.split(/\s+/).filter(Boolean).length;
+    const resP1 = searchPhraseEngine(p1);
+    const resP2 = searchPhraseEngine(p2);
+    matchedDocs = Object.keys(resP1).filter(d => !resP2[d]);
+    matchedDocs.forEach(d => {
+      phraseDetails[d] = [{ phrase: p1, starts: resP1[d] || [], len: p1Len }];
+    });
+    queryTerms = p1.toLowerCase().split(/\s+/).filter(Boolean);
+    explanation = `Boolean AND NOT: Documents matching '${p1}' while excluding '${p2}'. Query vector built exclusively from '${p1}'.`;
+  } else if (type === 'and') {
+    const parts = query.split(/\s+and\s+/i);
+    const p1 = parts[0]?.trim() || "";
+    const p2 = parts[1]?.trim() || "";
+    const p1Len = p1.split(/\s+/).filter(Boolean).length;
+    const p2Len = p2.split(/\s+/).filter(Boolean).length;
+    const resP1 = searchPhraseEngine(p1);
+    const resP2 = searchPhraseEngine(p2);
+    matchedDocs = Object.keys(resP1).filter(d => resP2[d]);
+    matchedDocs.forEach(d => {
+      phraseDetails[d] = [
+        { phrase: p1, starts: resP1[d] || [], len: p1Len },
+        { phrase: p2, starts: resP2[d] || [], len: p2Len }
+      ];
+    });
+    queryTerms = (p1 + " " + p2).toLowerCase().split(/\s+/).filter(Boolean);
+    explanation = `Boolean AND: Intersection of documents matching both '${p1}' and '${p2}'.`;
+  } else {
+    // Term or Phrase
+    const pLen = query.split(/\s+/).filter(Boolean).length;
+    const res = searchPhraseEngine(query);
+    matchedDocs = Object.keys(res);
+    matchedDocs.forEach(d => {
+      phraseDetails[d] = [{ phrase: query.toLowerCase(), starts: res[d] || [], len: pLen }];
+    });
+    queryTerms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    explanation = type === 'term'
+      ? `Single Term Search for '${query}'`
+      : `Positional Phrase Search for '${query}' (consecutive positions M = 1)`;
+  }
+
+  // Compute Query Vector & Cosine Similarity
+  const qTermCounts = {};
+  const uniqueQueryTerms = [];
+  queryTerms.forEach(t => {
+    if (!qTermCounts[t]) uniqueQueryTerms.push(t);
+    qTermCounts[t] = (qTermCounts[t] || 0) + 1;
+  });
+
+  const qWTF = {};
+  const qTfidf = {};
+  let qLenSq = 0;
+  uniqueQueryTerms.forEach(t => {
+    const tf = qTermCounts[t];
+    const wtf = 1 + Math.log10(tf);
+    const idf = currentIDF[t] || 0;
+    qWTF[t] = wtf;
+    qTfidf[t] = wtf * idf;
+    qLenSq += qTfidf[t] ** 2;
+  });
+  const qLength = Math.sqrt(qLenSq);
+  const qNorm = {};
+  uniqueQueryTerms.forEach(t => {
+    qNorm[t] = qLength > 0 ? (qTfidf[t] / qLength) : 0.0;
+  });
+
+  // Dot product
+  const ranked = matchedDocs.map(doc => {
+    let dotProduct = 0;
+    const termRows = [];
+    uniqueQueryTerms.forEach(t => {
+      const dRawTF = currentRawTF[t] ? (currentRawTF[t][doc] || 0) : 0;
+      const dWTF = currentWTF[t] ? (currentWTF[t][doc] || 0) : 0;
+      const dTFIDF = currentRawTfidf[t] ? (currentRawTfidf[t][doc] || 0) : 0;
+      const dNorm = currentNormTfidf[t] ? (currentNormTfidf[t][doc] || 0) : 0;
+      const qWeight = qNorm[t] || 0;
+      const prod = qWeight * dNorm;
+      dotProduct += prod;
+      termRows.push({ term: t, dRawTF, dWTF, dTFIDF, dNorm, qWeight, prod });
+    });
+    const score = Math.max(0, Math.min(1.0, dotProduct));
+    return { doc, score, matches: phraseDetails[doc] || [], termRows };
+  });
+
+  // Sort descending by similarity, tie-break by natural doc ID
+  ranked.sort((a,b) => b.score - a.score || naturalCompare(a.doc, b.doc));
+
+  const queryMeta = { uniqueQueryTerms, qTermCounts, qWTF, qTfidf, qNorm, qLength };
+  renderResults(ranked, query, explanation, queryMeta);
+}
+
+function renderResults(ranks, query, explanation, queryMeta) {
+  const resultsArea = document.getElementById('resultsArea');
+  const docCount = Object.keys(currentCorpus).length;
+
+  if (!ranks || ranks.length === 0) {
+    resultsArea.innerHTML = `
+      <div class="results-summary" style="background:#fee2e2; border-color:#ef4444; color:#991b1b;">
+        <span>❌ No matching documents found for query "${query}".</span>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  if (docCount === 1) {
+    html += `
+      <div style="background:#fffbeb; border:1px solid #f59e0b; border-left:5px solid #d97706; color:#92400e; padding:12px 16px; border-radius:8px; margin-bottom:14px; font-size:13px;">
+        <strong>ℹ️ Mathematical Note:</strong> Only <strong>1 document (N = 1)</strong> is loaded, so every term has <code>DF = 1</code> and <code>IDF = log10(1 / 1) = 0</code>, resulting in <code>Cosine Similarity = 0.0000</code>. Import <strong>2 or more .txt files</strong> to compute non-zero IDF and similarity scores (Raw TF and Weighted TF remain visible under Part A).
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="results-summary">
+      <div>
+        <span>🎯 <strong>Query matched ${ranks.length} document(s):</strong> ${ranks.map(r => r.doc).join(', ')}</span>
+        <div style="font-size:12px; font-weight:normal; margin-top:2px; opacity:0.85;">${explanation}</div>
+      </div>
+      <div>
+        <span class="badge" style="background:#2563eb; color:white;">🏆 Top Ranked: ${ranks[0].doc}</span>
+      </div>
+    </div>
+  `;
+
+  ranks.forEach((item, idx) => {
+    const rankNum = idx + 1;
+    let rankBadgeClass = rankNum === 1 ? "rank-1" : (rankNum === 2 ? "rank-2" : (rankNum === 3 ? "rank-3" : "rank-other"));
+    const percent = (item.score * 100).toFixed(1);
+    const rawText = currentCorpus[item.doc] || "";
+    const highlighted = highlightQueryTerms(rawText, query);
+    const docLen = currentLengths[item.doc] || 0;
+    const normLengthDisplay = docLen > 0 ? "1.0000" : "0.0000 (IDF=0)";
+
+    const posSummary = item.matches.map(m => {
+      const startsStr = m.starts.join(', ');
+      const rangesStr = m.starts.map(s => m.len > 1 ? `${s}-${s + m.len - 1}` : `${s}`).join(', ');
+      return `<code>${m.phrase}</code> → Starts: <strong>[${startsStr}]</strong> (Token Ranges: <strong>${rangesStr}</strong>)`;
+    }).join(' &nbsp;|&nbsp; ');
+
+    html += `
+      <div class="result-card">
+        <div class="result-header">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="doc-badge">${item.doc}</span>
+            <span class="rank-badge ${rankBadgeClass}">Rank #${rankNum}</span>
+          </div>
+          <div>
+            <span style="font-size:13px; color:var(--text-muted);">Cosine Similarity:</span>
+            <strong style="font-family:'JetBrains Mono'; font-size:16px; color:#1e3a8a;">${item.score.toFixed(4)}</strong>
+          </div>
+        </div>
+
+        <div class="score-meter">
+          <div class="score-bar-bg">
+            <div class="score-bar-fill" style="width: ${percent}%;"></div>
+          </div>
+          <span class="score-text">${(item.score).toFixed(4)}</span>
+        </div>
+
+        <div class="doc-text-box">
+          ${highlighted}
+        </div>
+
+        <div class="positions-info">
+          <span>📍 ${posSummary}</span>
+          <span>📏 <strong>Vector Length |D|:</strong> ${docLen.toFixed(4)}</span>
+          <span>📐 <strong>Normalized L2 Norm:</strong> ${normLengthDisplay}</span>
+        </div>
+      </div>
+    `;
+  });
+
+  // Full Ranking Details Panel (Matches Reference Documentation Figures 8b, 8c, 9b, 9c)
+  const { uniqueQueryTerms, qTermCounts, qWTF, qTfidf, qNorm, qLength } = queryMeta;
+
+  let qTermsRows = '';
+  let dfRows = '';
+  uniqueQueryTerms.forEach(t => {
+    const dfVal = currentDF[t] || 0;
+    const idfVal = currentIDF[t] || 0;
+    qTermsRows += `<tr>
+      <td class="term-col">${t}</td>
+      <td>${qTermCounts[t]}</td>
+      <td>${qWTF[t].toFixed(4)}</td>
+      <td>${qTfidf[t].toFixed(4)}</td>
+      <td><strong>${qNorm[t].toFixed(4)}</strong></td>
+    </tr>`;
+    dfRows += `<tr>
+      <td class="term-col">${t}</td>
+      <td>${dfVal}</td>
+      <td><strong>${idfVal.toFixed(4)}</strong></td>
+    </tr>`;
+  });
+
+  let docLenRows = '';
+  ranks.forEach(item => {
+    docLenRows += `<tr><td><strong>${item.doc}</strong></td><td>${(currentLengths[item.doc] || 0).toFixed(4)}</td></tr>`;
+  });
+
+  let perDocHtml = '';
+  ranks.forEach((item, idx) => {
+    let termBreakRows = '';
+    item.termRows.forEach(r => {
+      termBreakRows += `<tr>
+        <td class="term-col">${r.term}</td>
+        <td>${r.dRawTF}</td>
+        <td>${r.dWTF.toFixed(4)}</td>
+        <td>${r.dTFIDF.toFixed(4)}</td>
+        <td>${r.dNorm.toFixed(4)}</td>
+        <td>${r.qWeight.toFixed(4)}</td>
+        <td><strong>${r.prod.toFixed(4)}</strong></td>
+      </tr>`;
+    });
+    perDocHtml += `
+      <div class="sub-section-title">Document ${item.doc} (rank ${idx + 1}, similarity ${item.score.toFixed(4)})</div>
+      <div class="table-container" style="margin-bottom: 14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Term</th><th>Document Raw TF</th><th>Document Weighted TF</th><th>Document TF-IDF</th><th>Normalized TF-IDF</th><th>Query Normalized Weight</th><th>Product</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${termBreakRows}
+            <tr style="background:#eff6ff; font-weight:800;">
+              <td colspan="6">Similarity (Sum of Products)</td>
+              <td style="color:#1e3a8a;">${item.score.toFixed(4)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  });
+
+  let finalRankRows = '';
+  ranks.forEach((item, idx) => {
+    finalRankRows += `<tr><td><strong>${idx + 1}</strong></td><td><strong>${item.doc}</strong></td><td><strong>${item.score.toFixed(4)}</strong></td></tr>`;
+  });
+
+  html += `
+    <div class="ranking-details-card">
+      <div class="ranking-details-header">
+        <span>📊 Ranking Details for Query: "${query}"</span>
+        <span class="badge">Query Vector Length |Q| = ${qLength.toFixed(4)}</span>
+      </div>
+
+      <div class="sub-section-title">Query terms (query vector length = ${qLength.toFixed(4)})</div>
+      <div class="table-container" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>Query Term</th><th>Query TF</th><th>Weighted TF</th><th>Query TF-IDF</th><th>Normalized Query Weight</th></tr></thead>
+          <tbody>${qTermsRows}</tbody>
+        </table>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:16px;">
+        <div>
+          <div class="sub-section-title">Document frequency and IDF (N = ${docCount} documents)</div>
+          <div class="table-container">
+            <table><thead><tr><th>Term</th><th>DF</th><th>IDF</th></tr></thead><tbody>${dfRows}</tbody></table>
+          </div>
+        </div>
+        <div>
+          <div class="sub-section-title">Document vector lengths (documents returned by the query)</div>
+          <div class="table-container">
+            <table><thead><tr><th>Document</th><th>Vector Length</th></tr></thead><tbody>${docLenRows}</tbody></table>
+          </div>
+        </div>
+      </div>
+
+      ${perDocHtml}
+
+      <div class="sub-section-title">Final ranking (Highest to Lowest Similarity)</div>
+      <div class="table-container" style="max-width: 420px;">
+        <table><thead><tr><th>Rank</th><th>Document</th><th>Similarity</th></tr></thead><tbody>${finalRankRows}</tbody></table>
+      </div>
+    </div>
+  `;
+
+  resultsArea.innerHTML = html;
+}
+
+function highlightQueryTerms(text, query) {
+  const words = query.replace(/\b(AND|NOT)\b/gi, '').trim().split(/\s+/).filter(w => w.length > 0);
+  if (words.length === 0) return text;
+  const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const reg = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+  return text.replace(reg, '<span class="highlight">$1</span>');
+}
+
+function toggleMath(btn) {
+  const body = btn.nextElementSibling;
+  if (body.style.display === 'block') {
+    body.style.display = 'none';
+    btn.querySelector('span:last-child').textContent = '▼';
+  } else {
+    body.style.display = 'block';
+    btn.querySelector('span:last-child').textContent = '▲';
+  }
+}
+
+function toggleConcept(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+const DOC_COLORS = [
+  "#dc2626", "#ea580c", "#d97706", "#65a30d", "#059669",
+  "#0d9488", "#0284c7", "#2563eb", "#7c3aed", "#c026d3"
+];
+
+// Render Part A Tables Dynamically (7 Clean Tables/Views)
+function renderPartATables() {
+  const sortedTerms = Object.keys(currentPosIndex).sort();
+  const docIds = Object.keys(currentCorpus).sort(naturalCompare);
+  const docColorMap = {};
+  docIds.forEach((d, idx) => { docColorMap[d] = DOC_COLORS[idx % DOC_COLORS.length]; });
+
+  // 1. Full Positional Index (Card-per-term layout with colored document badges)
+  let posHtml = '';
+  sortedTerms.forEach(t => {
+    const postingsEntries = Object.entries(currentPosIndex[t]);
+    const docWord = postingsEntries.length === 1 ? '1 document' : `${postingsEntries.length} documents`;
+    let rowsHtml = '';
+    postingsEntries.forEach(([d, p]) => {
+      rowsHtml += `<div class="pos-posting-row">
+        <span class="doc-pill" style="background:${docColorMap[d]};">${d}</span>
+        <span>→ [${p.join(', ')}]</span>
+      </div>`;
+    });
+    posHtml += `<div class="pos-term-card">
+      <div class="pos-term-title">${t}<span class="pos-term-count">(${docWord})</span></div>
+      ${rowsHtml}
+    </div>`;
+  });
+  document.getElementById('positionalIndexTableContainer').innerHTML = posHtml;
+
+  // 2. Term Frequency (TF) Matrix — Raw Counts
+  let rawTfHtml = `<table><thead><tr><th>Term</th>`;
+  docIds.forEach(doc => { rawTfHtml += `<th>${doc}</th>`; });
+  rawTfHtml += `</tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    rawTfHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const tf = currentRawTF[t] ? (currentRawTF[t][doc] || 0) : 0;
+      rawTfHtml += `<td>${tf > 0 ? `<strong style="color:#0f766e;">${tf}</strong>` : '<span style="color:#cbd5e1;">0</span>'}</td>`;
+    });
+    rawTfHtml += `</tr>`;
+  });
+  rawTfHtml += `</tbody></table>`;
+  document.getElementById('rawTfTableContainer').innerHTML = rawTfHtml;
+
+  // 3. Weighted TF Matrix
+  let wtfHtml = `<table><thead><tr><th>Term</th>`;
+  docIds.forEach(doc => { wtfHtml += `<th>${doc}</th>`; });
+  wtfHtml += `</tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    wtfHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const wtf = currentWTF[t] ? (currentWTF[t][doc] || 0) : 0;
+      wtfHtml += `<td>${wtf > 0 ? `<strong style="color:#0d9488;">${wtf.toFixed(4)}</strong>` : '<span style="color:#cbd5e1;">0.0000</span>'}</td>`;
+    });
+    wtfHtml += `</tr>`;
+  });
+  wtfHtml += `</tbody></table>`;
+  document.getElementById('weightedTfTableContainer').innerHTML = wtfHtml;
+
+  // 4. DF & IDF Table
+  let dfHtml = `<table><thead><tr><th>Term</th><th>DF</th><th>IDF Formula</th><th>IDF Value</th><th>Frequency Class</th></tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    const df = currentDF[t] || 0;
+    const idf = currentIDF[t] || 0;
+    const typeBadge = docIds.length === 1
+      ? '<span style="color:#d97706; font-weight:700;">Single Doc (N=1)</span>'
+      : (df === 1 ? '<span style="color:#10b981; font-weight:700;">Rare (High Weight)</span>' : (df >= Math.ceil(docIds.length * 0.5) ? '<span style="color:#ef4444; font-weight:700;">Common (Low Weight)</span>' : 'Moderate'));
+    dfHtml += `<tr>
+      <td class="term-col">${t}</td>
+      <td>${df}</td>
+      <td>log10(${docIds.length} / ${df})</td>
+      <td><strong>${idf.toFixed(4)}</strong></td>
+      <td>${typeBadge}</td>
+    </tr>`;
+  });
+  dfHtml += `</tbody></table>`;
+  document.getElementById('dfIdfTableContainer').innerHTML = dfHtml;
+
+  // 5. Raw TF-IDF Matrix
+  let rawTfidfHtml = `<table><thead><tr><th>Term</th>`;
+  docIds.forEach(doc => { rawTfidfHtml += `<th>${doc}</th>`; });
+  rawTfidfHtml += `</tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    rawTfidfHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const val = currentRawTfidf[t] ? (currentRawTfidf[t][doc] || 0) : 0;
+      rawTfidfHtml += `<td>${val > 0 ? `<strong style="color:#b45309;">${val.toFixed(4)}</strong>` : '<span style="color:#cbd5e1;">0.0000</span>'}</td>`;
+    });
+    rawTfidfHtml += `</tr>`;
+  });
+  rawTfidfHtml += `</tbody></table>`;
+  document.getElementById('rawTfidfTableContainer').innerHTML = rawTfidfHtml;
+
+  // 6. Document Vector Lengths Table
+  let lenHtml = `<table><thead><tr><th>Document</th><th>Vector Length (L2 Norm)</th></tr></thead><tbody>`;
+  docIds.forEach(doc => {
+    lenHtml += `<tr><td><strong>${doc}</strong></td><td><strong>${(currentLengths[doc] || 0).toFixed(4)}</strong></td></tr>`;
+  });
+  lenHtml += `</tbody></table>`;
+  document.getElementById('docLengthsTableContainer').innerHTML = lenHtml;
+
+  // 7. Normalized TF-IDF & Unit Length Check
+  let normHtml = `<table><thead><tr><th>Term</th>`;
+  docIds.forEach(doc => { normHtml += `<th>${doc}</th>`; });
+  normHtml += `</tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    normHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const val = currentNormTfidf[t] ? (currentNormTfidf[t][doc] || 0) : 0;
+      normHtml += `<td>${val > 0 ? `<strong style="color:#047857;">${val.toFixed(4)}</strong>` : '<span style="color:#cbd5e1;">0.0000</span>'}</td>`;
+    });
+    normHtml += `</tr>`;
+  });
+  normHtml += `<tr style="background:#ecfdf5; font-weight:800;"><td class="term-col">L2 Unit Norm</td>`;
+  docIds.forEach(doc => {
+    let sq = 0;
+    sortedTerms.forEach(t => { sq += ((currentNormTfidf[t] && currentNormTfidf[t][doc]) || 0) ** 2; });
+    normHtml += `<td>${Math.sqrt(sq).toFixed(4)}</td>`;
+  });
+  normHtml += `</tr></tbody></table>`;
+  document.getElementById('normTfidfTableContainer').innerHTML = normHtml;
+}
+
+// Render Corpus Cards
+function renderCorpus() {
+  const container = document.getElementById('corpusContainer');
+  let html = '';
+  Object.keys(currentCorpus).sort(naturalCompare).forEach(doc => {
+    const text = currentCorpus[doc];
+    const count = text.split(/\s+/).filter(w => w.length > 0).length;
+    html += `
+      <div style="background:white; border:1px solid var(--border); border-radius:8px; padding:16px; box-shadow:var(--shadow);">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span class="doc-badge">${doc}</span>
+          <span style="font-size:12px; color:var(--text-muted);">${count} token(s)</span>
+        </div>
+        <p style="font-size:14px; color:#1e293b; font-weight:500; line-height:1.6;">${text}</p>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+// Initialize on Load
+window.onload = function() {
+  initDatasetUI();
+};
+</script>
+
+</body>
+</html>
