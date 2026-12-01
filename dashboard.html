@@ -482,10 +482,14 @@
         <option value="healthcare">🏥 Healthcare Corpus (Bonus Demo - 5 Docs)</option>
       </select>
     </div>
-    <div>
-      <label class="file-upload-btn">
-        <span>📤 استيراد ملفات نصية مخصصة (.txt)</span>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <label class="file-upload-btn" title="حدد ملفين .txt أو أكثر معاً">
+        <span>📤 استيراد ملفات (.txt)</span>
         <input type="file" id="fileUploader" multiple accept=".txt" style="display:none;" onchange="handleFileUpload(event)">
+      </label>
+      <label class="file-upload-btn" style="background:#eff6ff; color:#2563eb; border-color:#2563eb;" title="اختر مجلداً كاملاً يحتوي على ملفات .txt">
+        <span>📁 استيراد مجلد كامل</span>
+        <input type="file" id="folderUploader" webkitdirectory directory multiple style="display:none;" onchange="handleFileUpload(event)">
       </label>
     </div>
   </div>
@@ -532,15 +536,19 @@
 
   <!-- TAB 2: Matrices (Part A) -->
   <div id="tab-matrices" class="tab-content">
+    <div id="singleDocWarning" style="display:none; background:#fffbeb; border:1px solid #f59e0b; border-right:5px solid #d97706; color:#92400e; padding:14px 18px; border-radius:10px; margin-bottom:20px; font-size:14px;">
+      <strong>⚠️ تنبيه رياضي (مستند واحد فقط N = 1):</strong>
+      لقد قمت برفع <strong>ملف واحد فقط</strong>، ولذلك رياضياً تكون قيمة <code>DF = 1</code> لجميع الكلمات، وبالتالي:
+      <code>IDF = log10(1 / 1) = 0.0000</code>، مما يجعل مصفوفات <code>TF-IDF</code> و <code>Cosine Similarity</code> تساوي صفراً (بينما تظهر قيم <code>Raw TF</code> و <code>Weighted TF</code> بشكل طبيعي).
+      <br>💡 <strong>لتجربة الحسابات الكاملة:</strong> حدد <strong>ملفين (.txt) أو أكثر معاً</strong> (باستخدام <code>Ctrl</code> أو التحديد الجماعي) عند الاستيراد، أو اختر <code>Healthcare Corpus (5 Docs)</code>.
+    </div>
+
     <div class="card">
       <div class="card-header">
-        <div class="card-title">📐 مصفوفة Normalized TF-IDF (معايرة الوحدة L2 = 1.0000)</div>
-        <span class="badge" style="background:#1e3a8a; color:white;" id="normBadge">Matrix</span>
+        <div class="card-title">📊 جدول Raw TF & Weighted TF (التكرار الخام والمخمّد لوغاريتمياً)</div>
+        <span class="badge" style="background:#0f766e; color:white;">WTF = 1 + log10(TF)</span>
       </div>
-      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-        تم تطبيع كل متجه بقسمته على طوله الإقليدي. مجموع مربعات كل عمود = 1.0000 تماماً لتحقيق العدالة بين المستندات.
-      </p>
-      <div class="table-container" id="normTfidfTableContainer"></div>
+      <div class="table-container" id="tfWtfTableContainer"></div>
     </div>
 
     <div class="card">
@@ -549,6 +557,25 @@
         <span class="badge" style="background:#065f46; color:white;">IDF = log10(N / DF)</span>
       </div>
       <div class="table-container" id="dfIdfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧮 مصفوفة TF-IDF (قبل التطبيع) وأطوال متجهات المستندات (|D|)</div>
+        <span class="badge" style="background:#b45309; color:white;">TF-IDF = WTF × IDF</span>
+      </div>
+      <div class="table-container" id="rawTfidfTableContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📐 مصفوفة Normalized TF-IDF (معايرة الوحدة L2 = 1.0000)</div>
+        <span class="badge" style="background:#1e3a8a; color:white;" id="normBadge">Matrix</span>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+        تم تطبيع كل متجه بقسمته على طوله الإقليدي |D|. مجموع مربعات كل عمود = 1.0000 تماماً (عندما N ≥ 2 وتوجد كلمات غير مشتركة) لتحقيق العدالة بين المستندات.
+      </p>
+      <div class="table-container" id="normTfidfTableContainer"></div>
     </div>
 
     <div class="card">
@@ -729,23 +756,26 @@ const DATASETS = {
 let currentDatasetKey = "business";
 let currentCorpus = DATASETS.business.corpus;
 let currentPosIndex = {};
+let currentRawTF = {};
+let currentWTF = {};
 let currentDF = {};
 let currentIDF = {};
+let currentRawTfidf = {};
 let currentNormTfidf = {};
 let currentLengths = {};
+
+function naturalCompare(a, b) {
+  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+}
 
 // Build Positional Index & TF-IDF Dynamically for Any Corpus
 function computeIRState(corpus) {
   currentPosIndex = {};
-  const docIds = Object.keys(corpus).sort((a,b) => {
-    const na = parseInt(a.replace(/\D/g, '')) || a;
-    const nb = parseInt(b.replace(/\D/g, '')) || b;
-    return typeof na === 'number' && typeof nb === 'number' ? na - nb : a.localeCompare(b);
-  });
+  const docIds = Object.keys(corpus).sort(naturalCompare);
 
   // 1. Positional Index
   docIds.forEach(doc => {
-    const words = corpus[doc].toLowerCase().trim().split(/\s+/);
+    const words = corpus[doc].toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
     words.forEach((w, idx) => {
       const pos = idx + 1; // 1-based
       if (!currentPosIndex[w]) currentPosIndex[w] = {};
@@ -763,18 +793,26 @@ function computeIRState(corpus) {
     currentIDF[term] = Math.log10(N / currentDF[term]);
   }
 
-  // 3. TF, WTF, TF-IDF, Lengths
+  // 3. Raw TF, Weighted TF, TF-IDF, Document Vector Lengths
+  currentRawTF = {};
+  currentWTF = {};
+  currentRawTfidf = {};
   currentLengths = {};
-  const rawTfidf = {};
+
   for (const term in currentPosIndex) {
-    rawTfidf[term] = {};
+    currentRawTF[term] = {};
+    currentWTF[term] = {};
+    currentRawTfidf[term] = {};
     docIds.forEach(doc => {
       const tf = (currentPosIndex[term][doc] || []).length;
+      currentRawTF[term][doc] = tf;
       if (tf > 0) {
         const wtf = 1 + Math.log10(tf);
-        rawTfidf[term][doc] = wtf * currentIDF[term];
+        currentWTF[term][doc] = wtf;
+        currentRawTfidf[term][doc] = wtf * currentIDF[term];
       } else {
-        rawTfidf[term][doc] = 0;
+        currentWTF[term][doc] = 0.0;
+        currentRawTfidf[term][doc] = 0.0;
       }
     });
   }
@@ -782,9 +820,9 @@ function computeIRState(corpus) {
   docIds.forEach(doc => {
     let sumSq = 0;
     for (const term in currentPosIndex) {
-      sumSq += (rawTfidf[term][doc] || 0) ** 2;
+      sumSq += (currentRawTfidf[term][doc] || 0) ** 2;
     }
-    currentLengths[doc] = Math.sqrt(sumSq) || 1.0;
+    currentLengths[doc] = Math.sqrt(sumSq);
   });
 
   // 4. Normalized TF-IDF
@@ -792,7 +830,8 @@ function computeIRState(corpus) {
   for (const term in currentPosIndex) {
     currentNormTfidf[term] = {};
     docIds.forEach(doc => {
-      currentNormTfidf[term][doc] = (rawTfidf[term][doc] || 0) / currentLengths[doc];
+      const len = currentLengths[doc];
+      currentNormTfidf[term][doc] = len > 0 ? (currentRawTfidf[term][doc] / len) : 0.0;
     });
   }
 }
@@ -805,10 +844,15 @@ function switchDataset(key) {
   initDatasetUI();
 }
 
-// Custom Upload
+// Custom Upload (supports both multi-file and folder import)
 function handleFileUpload(event) {
-  const files = event.target.files;
-  if (!files || files.length === 0) return;
+  const allFiles = Array.from(event.target.files || []);
+  const files = allFiles.filter(f => f.name.toLowerCase().endsWith('.txt'));
+  if (files.length === 0) {
+    alert("لم يتم العثور على أي ملفات نصية (.txt)!");
+    event.target.value = "";
+    return;
+  }
 
   const newCorpus = {};
   let loaded = 0;
@@ -817,36 +861,64 @@ function handleFileUpload(event) {
     const docId = file.name.replace(/\.[^/.]+$/, "");
     const reader = new FileReader();
     reader.onload = function(e) {
-      newCorpus[docId] = e.target.result.trim();
+      const content = e.target.result.trim();
+      if (content.length > 0) {
+        newCorpus[docId] = content;
+      }
       loaded++;
       if (loaded === files.length) {
+        const docKeys = Object.keys(newCorpus).sort(naturalCompare);
+        if (docKeys.length === 0) {
+          alert("الملفات المختارة فارغة ولا تحتوي على نصوص!");
+          return;
+        }
+        // Build helpful auto-presets from the uploaded documents
+        const firstDocWords = newCorpus[docKeys[0]].toLowerCase().trim().split(/\s+/).filter(w => w.length > 0);
+        const autoPresets = [];
+        if (firstDocWords.length >= 1) {
+          autoPresets.push({ text: firstDocWords[0], label: `🔤 كلمة: '${firstDocWords[0]}'`, type: "term" });
+        }
+        if (firstDocWords.length >= 2) {
+          const phrase = `${firstDocWords[0]} ${firstDocWords[1]}`;
+          autoPresets.push({ text: phrase, label: `🎯 عبارة: '${phrase}'`, type: "phrase" });
+        }
+
         DATASETS["custom"] = {
-          name: `Custom Upload (${files.length} Docs)`,
-          badge: `📁 Custom Upload (N=${files.length})`,
-          presets: [],
+          name: `Custom Upload (${docKeys.length} Docs)`,
+          badge: `📁 Custom Upload (N=${docKeys.length})`,
+          presets: autoPresets,
           corpus: newCorpus
         };
         const sel = document.getElementById('datasetSelect');
-        if (!sel.querySelector("option[value='custom']")) {
-          const opt = document.createElement("option");
+        let opt = sel.querySelector("option[value='custom']");
+        if (!opt) {
+          opt = document.createElement("option");
           opt.value = "custom";
-          opt.textContent = `📁 Custom Upload (${files.length} Docs)`;
           sel.appendChild(opt);
         }
+        opt.textContent = `📁 Custom Upload (${docKeys.length} Docs)`;
         sel.value = "custom";
         switchDataset("custom");
       }
     };
     reader.readAsText(file);
   }
+  event.target.value = "";
 }
 
 function initDatasetUI() {
   computeIRState(currentCorpus);
+  const docCount = Object.keys(currentCorpus).length;
   const termsCount = Object.keys(currentPosIndex).length;
   document.getElementById('vocabBadge').textContent = `📚 ${termsCount} Vocabulary Terms`;
-  document.getElementById('corpusCountBadge').textContent = `${Object.keys(currentCorpus).length} Documents`;
-  document.getElementById('normBadge').textContent = `${termsCount} Terms × ${Object.keys(currentCorpus).length} Docs`;
+  document.getElementById('corpusCountBadge').textContent = `${docCount} Documents`;
+  document.getElementById('normBadge').textContent = `${termsCount} Terms × ${docCount} Docs`;
+
+  // Show/hide N=1 mathematical warning in Part A
+  const warnEl = document.getElementById('singleDocWarning');
+  if (warnEl) {
+    warnEl.style.display = docCount === 1 ? 'block' : 'none';
+  }
 
   // Render presets
   const presetsArea = document.getElementById('presetsButtons');
@@ -998,13 +1070,15 @@ function runSearch() {
   });
 
   // Sort descending
-  ranked.sort((a,b) => b.score - a.score || a.doc.localeCompare(b.doc));
+  ranked.sort((a,b) => b.score - a.score || naturalCompare(a.doc, b.doc));
 
   renderResults(ranked, query, explanation);
 }
 
 function renderResults(ranks, query, explanation) {
   const resultsArea = document.getElementById('resultsArea');
+  const docCount = Object.keys(currentCorpus).length;
+
   if (!ranks || ranks.length === 0) {
     resultsArea.innerHTML = `
       <div class="results-summary" style="background:#fee2e2; border-color:#ef4444; color:#991b1b;">
@@ -1013,7 +1087,16 @@ function renderResults(ranks, query, explanation) {
     return;
   }
 
-  let html = `
+  let html = '';
+  if (docCount === 1) {
+    html += `
+      <div style="background:#fffbeb; border:1px solid #f59e0b; border-right:5px solid #d97706; color:#92400e; padding:12px 16px; border-radius:8px; margin-bottom:14px; font-size:13px;">
+        <strong>ℹ️ ملاحظة رياضية هامة:</strong> تم استيراد <strong>ملف واحد فقط (N = 1)</strong>، لذا فإن كل كلمة ظهرت في 1 من أصل 1 مستند (<code>DF = 1</code>)، وبالتالي <code>IDF = log10(1/1) = 0</code>، وهذا يجعل <code>Cosine Similarity = 0.0000</code> رياضياً! لظهور درجات التشابه الفعلية، استورد <strong>ملفين .txt أو أكثر معاً</strong>. (تم عرض إحصائيات <code>Raw TF</code> و <code>WTF</code> في تبويب Part A).
+      </div>
+    `;
+  }
+
+  html += `
     <div class="results-summary">
       <div>
         <span>🎯 <strong>تم استرجاع ${ranks.length} مستندات:</strong> ${ranks.map(r => r.doc).join(', ')}</span>
@@ -1031,6 +1114,8 @@ function renderResults(ranks, query, explanation) {
     const percent = (item.score * 100).toFixed(1);
     const rawText = currentCorpus[item.doc] || "";
     const highlighted = highlightQueryTerms(rawText, query);
+    const docLen = currentLengths[item.doc] || 0;
+    const normLengthDisplay = docLen > 0 ? "1.0000" : "0.0000 (IDF=0)";
 
     html += `
       <div class="result-card">
@@ -1058,7 +1143,8 @@ function renderResults(ranks, query, explanation) {
 
         <div class="positions-info">
           <span>📍 <strong>مواقع البداية في الفهرس:</strong> [${item.pos ? item.pos.join(', ') : '1'}]</span>
-          <span>📏 <strong>طول المتجه بعد التطبيع:</strong> 1.0000</span>
+          <span>📏 <strong>طول المتجه قبل التطبيع (|D|):</strong> ${docLen.toFixed(4)}</span>
+          <span>📐 <strong>طول المتجه بعد التطبيع:</strong> ${normLengthDisplay}</span>
         </div>
 
         <div class="math-accordion">
@@ -1068,7 +1154,7 @@ function renderResults(ranks, query, explanation) {
           </button>
           <div class="math-body">
             Similarity(Q, ${item.doc}) = sum( Q_norm(t) × D_norm(t, ${item.doc}) ) = ${item.score.toFixed(4)}<br>
-            • المتجهات المطبعة تضمن وقوع القيمة بدقة في [0, 1] وتحقق الترتيب التنازلي العادل.
+            • Document Length |${item.doc}| = ${docLen.toFixed(4)}
           </div>
         </div>
       </div>
@@ -1079,13 +1165,11 @@ function renderResults(ranks, query, explanation) {
 }
 
 function highlightQueryTerms(text, query) {
-  const words = query.replace(/(AND|NOT)/gi, '').trim().split(/\s+/).filter(w => w.length > 0);
-  let res = text;
-  words.forEach(w => {
-    const reg = new RegExp(`\\b(${w})\\b`, 'gi');
-    res = res.replace(reg, '<span class="highlight">$1</span>');
-  });
-  return res;
+  const words = query.replace(/\b(AND|NOT)\b/gi, '').trim().split(/\s+/).filter(w => w.length > 0);
+  if (words.length === 0) return text;
+  const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const reg = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
+  return text.replace(reg, '<span class="highlight">$1</span>');
 }
 
 function toggleMath(btn) {
@@ -1106,14 +1190,32 @@ function toggleConcept(header) {
 // Render Part A Tables Dynamically
 function renderPartATables() {
   const sortedTerms = Object.keys(currentPosIndex).sort();
-  const docIds = Object.keys(currentCorpus).sort();
+  const docIds = Object.keys(currentCorpus).sort(naturalCompare);
 
-  // 1. DF & IDF Table
+  // 1. Raw TF & Weighted TF Table
+  let tfHtml = `<table><thead><tr><th>المصطلح (Term)</th>`;
+  docIds.forEach(doc => { tfHtml += `<th>${doc}</th>`; });
+  tfHtml += `</tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    tfHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const tf = currentRawTF[t] ? (currentRawTF[t][doc] || 0) : 0;
+      const wtf = currentWTF[t] ? (currentWTF[t][doc] || 0) : 0;
+      tfHtml += `<td>${tf > 0 ? `<strong style="color:#0f766e;">${tf} (${wtf.toFixed(2)})</strong>` : '<span style="color:#cbd5e1;">0 (0.00)</span>'}</td>`;
+    });
+    tfHtml += `</tr>`;
+  });
+  tfHtml += `</tbody></table>`;
+  document.getElementById('tfWtfTableContainer').innerHTML = tfHtml;
+
+  // 2. DF & IDF Table
   let dfHtml = `<table><thead><tr><th>المصطلح (Term)</th><th>DF</th><th>معادلة IDF</th><th>قيمة IDF</th><th>النوع</th></tr></thead><tbody>`;
   sortedTerms.forEach(t => {
     const df = currentDF[t] || 0;
     const idf = currentIDF[t] || 0;
-    const typeBadge = df === 1 ? '<span style="color:#10b981; font-weight:700;">نادر جداً (Rare)</span>' : (df >= Math.ceil(docIds.length * 0.5) ? '<span style="color:#ef4444; font-weight:700;">شائع (Common)</span>' : 'متوسط');
+    const typeBadge = docIds.length === 1
+      ? '<span style="color:#d97706; font-weight:700;">مستند وحيد (N=1)</span>'
+      : (df === 1 ? '<span style="color:#10b981; font-weight:700;">نادر جداً (Rare)</span>' : (df >= Math.ceil(docIds.length * 0.5) ? '<span style="color:#ef4444; font-weight:700;">شائع (Common)</span>' : 'متوسط'));
     dfHtml += `<tr>
       <td class="term-col">${t}</td>
       <td>${df}</td>
@@ -1125,19 +1227,26 @@ function renderPartATables() {
   dfHtml += `</tbody></table>`;
   document.getElementById('dfIdfTableContainer').innerHTML = dfHtml;
 
-  // 2. Positional Index Table
-  let posHtml = `<table><thead><tr><th>المصطلح (Term)</th><th>قائمة المستندات والمواقع الترتيبية (Postings & Positions)</th></tr></thead><tbody>`;
+  // 3. Raw TF-IDF & Document Vector Lengths
+  let rawTfidfHtml = `<table><thead><tr><th>المصطلح (Term)</th>`;
+  docIds.forEach(doc => { rawTfidfHtml += `<th>${doc}</th>`; });
+  rawTfidfHtml += `</tr></thead><tbody>`;
   sortedTerms.forEach(t => {
-    const postings = Object.entries(currentPosIndex[t]).map(([d, p]) => `<strong>${d}</strong>:[${p.join(', ')}]`).join(' &nbsp;|&nbsp; ');
-    posHtml += `<tr>
-      <td class="term-col">${t}</td>
-      <td>${postings}</td>
-    </tr>`;
+    rawTfidfHtml += `<tr><td class="term-col">${t}</td>`;
+    docIds.forEach(doc => {
+      const val = currentRawTfidf[t] ? (currentRawTfidf[t][doc] || 0) : 0;
+      rawTfidfHtml += `<td>${val > 0 ? `<strong style="color:#b45309;">${val.toFixed(4)}</strong>` : '<span style="color:#cbd5e1;">0.0000</span>'}</td>`;
+    });
+    rawTfidfHtml += `</tr>`;
   });
-  posHtml += `</tbody></table>`;
-  document.getElementById('positionalIndexTableContainer').innerHTML = posHtml;
+  rawTfidfHtml += `<tr style="background:#fef3c7; font-weight:800;"><td class="term-col">طول المتجه |D|</td>`;
+  docIds.forEach(doc => {
+    rawTfidfHtml += `<td>${(currentLengths[doc] || 0).toFixed(4)}</td>`;
+  });
+  rawTfidfHtml += `</tr></tbody></table>`;
+  document.getElementById('rawTfidfTableContainer').innerHTML = rawTfidfHtml;
 
-  // 3. Normalized TF-IDF
+  // 4. Normalized TF-IDF & Unit Length Check
   let normHtml = `<table><thead><tr><th>المصطلح</th>`;
   docIds.forEach(doc => { normHtml += `<th>${doc}</th>`; });
   normHtml += `</tr></thead><tbody>`;
@@ -1149,17 +1258,35 @@ function renderPartATables() {
     });
     normHtml += `</tr>`;
   });
-  normHtml += `</tbody></table>`;
+  normHtml += `<tr style="background:#ecfdf5; font-weight:800;"><td class="term-col">معيار الوحدة L2</td>`;
+  docIds.forEach(doc => {
+    let sq = 0;
+    sortedTerms.forEach(t => { sq += ((currentNormTfidf[t] && currentNormTfidf[t][doc]) || 0) ** 2; });
+    normHtml += `<td>${Math.sqrt(sq).toFixed(4)}</td>`;
+  });
+  normHtml += `</tr></tbody></table>`;
   document.getElementById('normTfidfTableContainer').innerHTML = normHtml;
+
+  // 5. Positional Index Table
+  let posHtml = `<table><thead><tr><th>المصطلح (Term)</th><th>قائمة المستندات والمواقع الترتيبية (Postings & Positions)</th></tr></thead><tbody>`;
+  sortedTerms.forEach(t => {
+    const postings = Object.entries(currentPosIndex[t]).map(([d, p]) => `<strong>${d}</strong>:[${p.join(', ')}]`).join(' &nbsp;|&nbsp; ');
+    posHtml += `<tr>
+      <td class="term-col">${t}</td>
+      <td>${postings}</td>
+    </tr>`;
+  });
+  posHtml += `</tbody></table>`;
+  document.getElementById('positionalIndexTableContainer').innerHTML = posHtml;
 }
 
 // Render Corpus Cards
 function renderCorpus() {
   const container = document.getElementById('corpusContainer');
   let html = '';
-  for (const doc in currentCorpus) {
+  Object.keys(currentCorpus).sort(naturalCompare).forEach(doc => {
     const text = currentCorpus[doc];
-    const count = text.split(/\s+/).length;
+    const count = text.split(/\s+/).filter(w => w.length > 0).length;
     html += `
       <div style="background:white; border:1px solid var(--border); border-radius:8px; padding:16px; box-shadow:var(--shadow);">
         <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
@@ -1169,7 +1296,7 @@ function renderCorpus() {
         <p style="font-size:14px; color:#1e293b; font-weight:600; line-height:1.6;">${text}</p>
       </div>
     `;
-  }
+  });
   container.innerHTML = html;
 }
 
